@@ -48,7 +48,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 function cargar() {
   document.getElementById("cmsg").textContent = "Cargando…";
   llamar("pagina").then(function (html) {
-    document.open(); document.write(html); document.close();
+    var extra = '<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B0B0C"><link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1B8HjG6WJZo2_5u_RgONKYvotdzmt9VTy"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Gym">';
+    document.open(); document.write(html.replace("<head>", "<head>" + extra)); document.close();
   }).catch(function () {
     document.getElementById("cmsg").innerHTML = "No hay conexión. <a href='#' onclick='cargar();return false' style='color:#F26A1B'>Reintentar</a>";
   });
