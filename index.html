@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Go Gym &amp; Fitness</title>
+<meta name="description" content="La app de Go Gym & Fitness: tu membresía, tu entreno y tu progreso.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="https://lh3.googleusercontent.com/d/1o4ArOB52kfdBXleHcoGPsjAJPNWI4wat">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1B8HjG6WJZo2_5u_RgONKYvotdzmt9VTy">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Go Gym">
+<style>
+body{margin:0;background:#0B0B0C;color:#F5F5F5;font-family:system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
+.c img{width:110px;height:110px;border-radius:24px;animation:p 1.2s ease-in-out infinite}
+.c p{color:#9A9AA0;font-size:14px}
+@keyframes p{50%{transform:scale(.92);opacity:.7}}
+</style>
+</head>
+<body>
+<div class="c" id="carga"><img src="https://lh3.googleusercontent.com/d/1B8HjG6WJZo2_5u_RgONKYvotdzmt9VTy" alt="Go Gym"><p id="cmsg">Cargando…</p></div>
+<script>
+// Motor de la app: Google Apps Script de la cuenta del Go Gym (lee y escribe en las hojas)
+var API = "https://script.google.com/macros/s/AKfycbzycIzZcQDdHcbcU1D2vg5dGUXzQX9R_YJrqBuzBY9mb8wy_XGcGOm7VBTfsPdDTlcCjg/exec";
+function llamar(fn, args) {
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || "Error"); return j.data; });
+}
+// Misma forma que google.script.run, para que la pantalla funcione igual que en Google
+function corredor() {
+  var ok = null, bad = null, p;
+  p = new Proxy({}, { get: function (t, k) {
+    if (k === "withSuccessHandler") return function (f) { ok = f; return p; };
+    if (k === "withFailureHandler") return function (f) { bad = f; return p; };
+    return function () {
+      var a = Array.prototype.slice.call(arguments);
+      llamar(k, a).then(function (d) { if (ok) ok(d); }, function (e) { if (bad) bad(e); else alert(e.message); });
+    };
+  } });
+  return p;
+}
+window.google = { script: { get run() { return corredor(); } } };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+function cargar() {
+  document.getElementById("cmsg").textContent = "Cargando…";
+  llamar("pagina").then(function (html) {
+    document.open(); document.write(html); document.close();
+  }).catch(function () {
+    document.getElementById("cmsg").innerHTML = "No hay conexión. <a href='#' onclick='cargar();return false' style='color:#F26A1B'>Reintentar</a>";
+  });
+}
+cargar();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "Go Gym & Fitness",
+  "short_name": "Go Gym",
+  "description": "Tu membresía, tu entreno y tu progreso en Go Gym & Fitness.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
+  "icons": [
+    {
+      "src": "https://lh3.googleusercontent.com/d/1o4ArOB52kfdBXleHcoGPsjAJPNWI4wat",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/d/1B8HjG6WJZo2_5u_RgONKYvotdzmt9VTy",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://lh3.googleusercontent.com/d/13tIoU0YKtta4zZLDkBDcUeMyTCnRBRlt",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
