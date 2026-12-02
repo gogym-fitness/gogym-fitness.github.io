@@ -1,7 +1,7 @@
 // Go Gym: guarda la página de inicio para que abra rápido; los datos siempre se piden en vivo
-var CACHE = "gogym-v1";
+var CACHE = "gogym-v2";
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(["./", "./index.html", "./manifest.json"]); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png"]); }));
   self.skipWaiting();
 });
 self.addEventListener("activate", function (e) {
