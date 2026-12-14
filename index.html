@@ -111,6 +111,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1p
 <div id="login">
 <div class="logo" id="lgL"><img src="logo.png" alt="Go Gym &amp; Fitness"></div>
 <p class="frase" id="fraseL" style="font-size:17px;margin:18px 4px 8px;color:var(--or2);min-height:20px"></p>
+<div id="puertaL" class="card hero" style="display:none;text-align:left"><b style="font-size:18px">📲 ¿Estás al día?</b><div class="mu">Escribe tu cédula y los últimos 4 números de tu teléfono. Tu teléfono te recuerda para la próxima vez.</div></div>
 <button class="opt" id="bM" onclick="modo(1)"><span class="ic">💪</span><span class="tx"><b>Soy miembro</b><span class="mu">Tu membresía, tu entreno y tu progreso</span></span><span class="ar">›</span></button>
 <div id="fM" class="frm" style="display:none"><label class="mu">Tu cédula (solo números)</label><input id="ced" inputmode="numeric" autocomplete="off"><label class="mu">Últimos 4 números de tu teléfono</label><input id="t4" type="password" inputmode="numeric" maxlength="4"><label class="chk"><input type="checkbox" id="rec" checked> Recordarme en este teléfono</label><button class="btn w" id="btnM" onclick="entrarM()">Ver mis datos</button><p class="mu" style="margin-top:10px">Usa la cédula y el teléfono que diste al inscribirte. ¿No te deja? Pregunta en recepción.</p></div>
 <button class="opt" id="bN" onclick="modo(3)"><span class="ic">✨</span><span class="tx"><b>Soy nuevo</b><span class="mu">Inscríbete en 1 minuto desde tu teléfono</span></span><span class="ar">›</span></button>
@@ -135,7 +136,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1p
 </main></div>
 <div class="msg" id="msg"></div>
 <script>
-var PIN="",ROL="",CED="",T4="",INFO={},M=null,F=null,NL=String.fromCharCode(10),YV=0;
+var PIN="",ROL="",CED="",T4="",INFO={},M=null,F=null,NL=String.fromCharCode(10),YV=0,PUERTA=/puerta/i.test(location.search+location.hash);
 var V=["inicio","rutina","tips","gym"],TI={"Alimentación":"🥗","Entrenamiento":"🏋️","Aviso":"📣","Promoción":"🔥","Reto":"🏆"};
 // Acciones que guardan en las hojas: no se repiten si alguien toca dos veces
 var GUARDA={registrarPago:1,registrarEntrada:1,anotar:1,borrarAnotado:1,registrarse:1,registrarMiembro:1,registrarGasto:1,guardarMiembro:1,anotarMedidas:1,publicarTip:1,mostrarTip:1},ENCURSO={};
@@ -172,7 +173,7 @@ function clasesH(c){return "<div class=card><b>Clases de la semana</b><div style
 function pintarInfo(){$("fraseL").textContent=INFO.frase?"“"+INFO.frase+"”":"";$("socL").innerHTML=socH(INFO)}
 function init(){var c=lget("gg_info");if(c){INFO=c;pintarInfo()}
 run("appInfo",[],function(i){INFO=i||{};lset("gg_info",INFO);pintarInfo();if(M&&$("yo").style.display!="none"&&!escribiendo())verY(YV)},function(){});
-var s=lget("gg_m");if(s){$("ced").value=s[0];$("t4").value=s[1];CED=s[0];T4=s[1];var yo=lget("gg_yo");if(yo&&yo.id){M=yo;mostrarYo();verY(0)}else modo(1)}}
+var s=lget("gg_m");if(s){$("ced").value=s[0];$("t4").value=s[1];CED=s[0];T4=s[1];var yo=lget("gg_yo");if(yo&&yo.id){M=yo;mostrarYo();verY(0)}else modo(1)}else if(PUERTA){modo(1)}if(PUERTA&&$("login").style.display!="none"){$("puertaL").style.display="";setTimeout(function(){$("ced").focus()},300)}}
 function modo(n){["M","E","N"].forEach(function(k,i){$("f"+k).style.display=n==i+1?"":"none";$("b"+k).classList.toggle("on",n==i+1)});$("lerr").textContent="";if(n==3)formReg("fN",0)}
 function salir(){if($("yo").style.display!="none"){ldel("gg_m");ldel("gg_yo")}location.reload()}
 function entrar(){PIN=$("pin").value;if(!PIN){$("lerr").textContent="Escribe la clave";return}busy("btnE",1,"Entrando…");$("lerr").textContent="";run("login",[PIN],function(r){busy("btnE",0);ROL=r;$("login").style.display="none";$("app").style.display="block";$("whoA").textContent=r=="dueno"?"Dueño":"Recepción y administración";if(r=="dueno")$("tDin").style.display="";ir("hoy")},function(e){busy("btnE",0);$("lerr").textContent=e.message})}
@@ -230,8 +231,9 @@ function cargarYo(){if(!M)$("yoM").innerHTML="<div class=sk style='height:150px'
 run("miFicha",[CED,T4],function(m){M=m;if(lget("gg_m"))lset("gg_yo",m);$("avY").textContent=iniciales(m.nombre);if(!escribiendo())verY(YV);else{var u=$("upd");if(u)u.textContent=""}},function(e){var u=$("upd");if(M){if(u)u.textContent="Sin conexión · mostrando tus últimos datos"}else $("yoM").innerHTML=errH(e.message,"cargarYo()")})}
 function verY(n){YV=n;var v=V[n]||"inicio";document.querySelectorAll("#nbY button").forEach(function(x){x.classList.toggle("on",Number(x.dataset.v)==n)});var m=M,i=INFO||{},h="";if(!m)return;
 if(v=="inicio"){var meta=Number(m.diasSemana)||3,pct=Math.min(100,Math.round(m.visSemana*100/meta)),dh=(m.diario&&m.diario.hoy)||[];
+h+=estadoH(m);
 h+="<div class='card hero'><div class=mu>"+esc(m.id)+" · Plan "+esc(m.plan)+"</div><h2 style='font-size:28px;margin:2px 0'>"+saludo()+", "+esc(String(m.nombre).split(" ")[0])+" 👋</h2><div class=mu>"+(m.pasa?"✔ Membresía activa hasta el "+esc(m.pagadoHasta)+" ("+esc(m.dias)+" días)":"Tu membresía está vencida")+"</div><div class=qa><button onclick=verY(1)><b>📝</b>"+(dh.length?"Mi entreno":"Anotar entreno")+"</button><button onclick='irA(\"cProg\")'><b>📈</b>Mi progreso</button><button onclick='irA(\"cQR\")'><b>🪪</b>Mi carnet</button></div></div>";
-if(!m.pasa)h+="<div class=card style='border-color:var(--bad)'><b>Tu membresía venció 😕</b><p class=mu>Renuévala en recepción o escríbenos y seguimos dándole con todo 💪</p>"+socH({wa:i.wa})+"</div>";
+
 if(i.frase)h+="<div class=card><div class=mu>Frase del día</div><div class=frase style='margin-top:6px;color:var(--or2)'>“"+esc(i.frase)+"”</div></div>";
 h+="<div class=card><b>Tu semana</b><div class=row style='justify-content:space-between;margin:8px 0'><span style='font-family:Anton;font-size:30px'>"+m.visSemana+" / "+meta+" días</span><span class=mu>"+(m.visSemana>=meta?"¡Meta cumplida! 🎉":"Te faltan "+(meta-m.visSemana))+"</span></div><div class=prog><i style='width:"+pct+"%'></i></div><div class=grid style='margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))'>"+kp("Racha","🔥 "+m.racha,"","semanas")+kp("Este mes",m.visMes,"","visitas")+kp("En total",m.visTot,"","visitas")+"</div></div>";
 h+="<div class=card><div class=mu>Tu entreno de hoy</div>"+(dh.length?"<h2>¡Bien hecho! "+dh.length+" ejercicio"+(dh.length>1?"s anotados":" anotado")+" 🎉</h2>":"<h2>¿Ya entrenaste hoy?</h2><p class=mu>Cuando termines, anota lo que hiciste. Si no sabes qué hacer, te dejamos una sugerencia.</p>")+"<button class='btn w' onclick=verY(1)>"+(dh.length?"Ver mi entreno":"Anotar mi entreno")+"</button></div>";
@@ -246,6 +248,14 @@ if(v=="tips"){h+="<h2>Tips y avisos</h2>"+((i.tips||[]).length?i.tips.map(functi
 if(v=="gym"){h+="<div class='card hero'><h2 style='margin:0'>Go Gym & Fitness</h2><div class=mu>"+esc(i.dir||"")+"</div></div><div class=card><b>Horario</b><p style='margin:6px 0 0'>"+esc(i.horario||"")+"</p></div>"+clasesH(m.clasesSemana)+"<div class=card><b>Escríbenos y síguenos</b>"+(socH(i)||"<p class=mu>Pronto.</p>")+"</div>"}
 h+="<p class=upd id=upd></p>";
 var y=$("yoM");y.innerHTML=h;y.classList.remove("fade");void y.offsetWidth;y.classList.add("fade");window.scrollTo(0,0);if(v=="inicio")pintarQR("qrYo",m.id)}
+// Estado de la membresía: si pasa o cuánto debe y cómo pagar (lo ve el miembro, también desde el QR de la puerta)
+function estadoH(m){var i=INFO||{},t=Number(i.tasa)||0,c=Number(m.mensualidad)||0,pr=i.precios||{},ef=(i.efectivo&&i.efectivo[m.plan])||c,monto=0,meses=1,ins=0,tit="",h="";
+if(m.estado=="Vencido"){meses=Math.max(1,Math.ceil(-Number(m.dias||0)/30));monto=c*meses;tit="Tu mensualidad venció el "+m.pagadoHasta}
+else if(m.estado=="Sin pago"){ins=m.plan=="Fundador"?0:(Number(pr["Inscripción"])||0);monto=c+ins;tit="Falta tu primer pago"}
+if(PUERTA||monto>0)h+="<div class='big fade "+(m.pasa?"si":"no")+"' style='font-size:34px'>"+(m.pasa?"✔ ESTÁS AL DÍA, PASA":"✖ DEBES PAGAR")+"</div>";
+if(monto>0){h+="<div class=card style='border-color:var(--bad)'><b class=bad style='font-size:18px'>"+esc(tit)+"</b><table style='margin-top:8px'><tr><td>Total a pagar</td><td style='color:var(--tx)'><b>"+money(monto)+"</b>"+(meses>1?" <span class=mu>("+meses+" meses)</span>":"")+(ins?" <span class=mu>(incluye inscripción)</span>":"")+"</td></tr>"+(t?"<tr><td>En bolívares</td><td style='color:var(--tx)'><b>"+bs(monto*t)+"</b><br><span class=mu>Tasa BCV "+esc(t)+"</span></td></tr>":"")+(ef<c?"<tr><td>En dólares efectivo</td><td style='color:var(--tx)'><b>"+money(ef*meses+ins)+"</b></td></tr>":"")+"</table>"+((i.metodos||[]).length?"<p class=mu>Puedes pagar con: "+esc(i.metodos.join(" · "))+"</p>":"")+(i.pago?"<div style='margin:8px 0;padding:12px;border-radius:14px;background:#1f1f22;white-space:pre-line'><b>Datos para pagar</b>\n"+esc(i.pago)+"</div>":"")+"<p class=mu>Paga en recepción o envía tu comprobante por WhatsApp.</p>"+socH({wa:i.wa})+"</div>"}
+else if(m.estado=="Por vencer"){h+="<div class=card style='border-color:var(--wa)'><b class=wa>Tu mensualidad vence el "+esc(m.pagadoHasta)+"</b><p class=mu>Renueva a tiempo: "+money(c)+(t?" · "+bs(c*t):"")+(ef<c?" · o "+money(ef)+" en efectivo":"")+"</p></div>"}
+return h}
 function irA(id){var e=$(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
 var ENT={sentir:""},SEN=["💪 Con todo","🙂 Bien","😮‍💨 Cansado"];
 function saludo(){var h=new Date().getHours();return h<12?"Buenos días":(h<19?"Buenas tardes":"Buenas noches")}
