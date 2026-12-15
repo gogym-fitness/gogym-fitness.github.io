@@ -105,6 +105,35 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1p
 .qr{background:#fff;border-radius:18px;padding:12px;width:230px;max-width:80%;margin:10px auto}.qr svg{width:100%;height:auto;display:block}
 .empty{text-align:center;padding:18px 6px;color:var(--mu)}.empty b{display:block;font-size:30px;margin-bottom:6px}
 @media(max-width:380px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ---------- modo puerta (tablet en la entrada) ---------- */
+body.kio{overflow:hidden;background:var(--bk)}
+.kw{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px}
+.khd{display:flex;justify-content:space-between;align-items:center}
+.klogo{width:130px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#kclock{font-family:Anton,sans-serif;font-size:30px;color:var(--mu)}
+.kmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.kmain h1{font-family:Anton,sans-serif;font-size:46px;margin:0;letter-spacing:.5px}
+.kmain .ksb{font-size:18px;color:var(--mu);margin:0}
+.kcam{position:relative;width:min(80vw,62vh,460px);aspect-ratio:1;border-radius:26px;overflow:hidden;border:2px solid var(--ln);background:#000}
+.kcam video{width:100%;height:100%;object-fit:cover;display:block}
+.kcam.selfie video{transform:scaleX(-1)}
+.kcam .marco{width:66%}
+.kbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.kbtns .btn{font-size:17px;min-height:56px;padding:12px 22px}
+.kov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;overflow:auto;animation:fd .15s ease-out}
+.kov.ok{background:#0c3a1f}.kov.no{background:#3a0e11}.kov.wa{background:#3a2a07}.kov.neu{background:rgba(11,11,12,.97)}
+.kov .kbig{font-family:Anton,sans-serif;font-size:clamp(80px,16vw,150px);line-height:1}
+.kov.ok .kbig{color:#5BE08A}.kov.no .kbig{color:#FF6B70}.kov.wa .kbig{color:#FFC94D}
+.kov .knom{font-size:clamp(28px,5vw,46px);font-weight:800;margin:10px 0 4px}
+.kov .ksub{font-size:22px;color:#e8e8e8;margin:6px 0}
+.kov .kcnt{position:fixed;bottom:16px;left:0;right:0;color:#bbb;font-size:15px}
+.kov .kbox{max-width:640px;width:100%;text-align:left}
+.kpad{max-width:520px;width:100%}
+.kpad input{font-size:30px;text-align:center;letter-spacing:3px;min-height:64px}
+.kpad label{font-size:16px}
+.kspin{width:64px;height:64px;border-radius:50%;border:6px solid var(--ln);border-top-color:var(--or);animation:kgira .8s linear infinite}
+@keyframes kgira{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -171,7 +200,7 @@ function progresoH(p){var h="<div class=card id=cProg><b>Tu progreso</b>";if(p.l
 h+="<div class=g2 style='margin:10px 0'>"+kp("Peso",esc(z.peso)+" kg",dp<=0?"ok":"wa",(dp>0?"+":"")+dp.toFixed(1)+" kg desde el inicio")+kp("Cintura",esc(z.cintura)+" cm",dc<=0?"ok":"wa",(dc>0?"+":"")+dc.toFixed(1)+" cm desde el inicio")+"</div><table><tr><th>Fecha</th><th>Peso</th><th>IMC</th><th>Cintura</th></tr>"+p.slice().reverse().map(function(x){return "<tr><td>"+esc(x.fecha)+"</td><td>"+esc(x.peso)+"</td><td>"+esc(x.imc)+"</td><td>"+esc(x.cintura)+"</td></tr>"}).join("")+"</table>"}else{h+=emp("📏","Todavía no tienes mediciones.<br>Pídele al entrenador tu evaluación.")}return h+"</div>"}
 function clasesH(c){return "<div class=card><b>Clases de la semana</b><div style='margin-top:6px'>"+(c&&c.length?c.map(function(x){return "<div class=it style='cursor:default'><span>"+(x.hoy?"<b class=ok>HOY · </b>":"<span class=mu>"+esc(x.dia)+" · </span>")+esc(x.txt)+"</span></div>"}).join(""):"<p class=mu>Pronto publicamos el horario.</p>")+"</div></div>"}
 function pintarInfo(){$("fraseL").textContent=INFO.frase?"“"+INFO.frase+"”":"";$("socL").innerHTML=socH(INFO)}
-function init(){var c=lget("gg_info");if(c){INFO=c;pintarInfo()}
+function init(){if(KIOSCO){kInit();return}var c=lget("gg_info");if(c){INFO=c;pintarInfo()}
 run("appInfo",[],function(i){INFO=i||{};lset("gg_info",INFO);pintarInfo();if(M&&$("yo").style.display!="none"&&!escribiendo())verY(YV)},function(){});
 var s=lget("gg_m");if(s){$("ced").value=s[0];$("t4").value=s[1];CED=s[0];T4=s[1];var yo=lget("gg_yo");if(yo&&yo.id){M=yo;mostrarYo();verY(0)}else modo(1)}else if(PUERTA){modo(1)}if(PUERTA&&$("login").style.display!="none"){$("puertaL").style.display="";setTimeout(function(){$("ced").focus()},300)}}
 function modo(n){["M","E","N"].forEach(function(k,i){$("f"+k).style.display=n==i+1?"":"none";$("b"+k).classList.toggle("on",n==i+1)});$("lerr").textContent="";if(n==3)formReg("fN",0)}
@@ -295,7 +324,7 @@ function pintarQR(elId,id){cargarLib(QRGEN).then(function(){var e=$(elId);if(!e)
 function carnet(){$("accBox").innerHTML="<div class=card style='text-align:center'><h2>Carnet de "+esc(String(F.nombre).split(" ")[0])+"</h2><div class=qr id=qrF></div><div style='font-family:Anton;font-size:24px'>"+esc(F.id)+"</div><p class=mu>Tómale captura y mándasela por WhatsApp. El miembro también lo ve en su app.</p><button class='btn x' onclick=cerrarAcc()>Cerrar</button></div>";pintarQR("qrF",F.id);$("accBox").scrollIntoView({behavior:"smooth"})}
 function leerID(t){var m=String(t||"").match(/GG\d{3,6}/i);return m?m[0].toUpperCase():""}
 function bs(n){return "Bs "+Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function iniciarScan(){pararScan();var s=$("s-scan");s.innerHTML="<div class='card hero'><h2 style='margin:0'>📷 Escanear carnet</h2><div class=mu>Apunta la cámara al código QR del miembro</div></div><div class='card scanbox' id=scBox><div class=vw><video id=cam playsinline muted autoplay></video><div class=marco></div></div><p id=scMsg class=mu style='text-align:center;margin:10px 0 0'>Abriendo cámara…</p></div><div id=scRes></div><div class=card><b>¿No trae el carnet?</b><div class=row style='margin-top:8px'><input id=scQ placeholder='ID, cédula o nombre' style='flex:1'><button class=btn onclick=scanManual()>Ver</button></div></div>";
+function iniciarScan(){pararScan();var s=$("s-scan");s.innerHTML="<div class='card hero'><div class=row style='justify-content:space-between;align-items:center'><div><h2 style='margin:0'>📷 Escanear carnet</h2><div class=mu>Apunta la cámara al código QR del miembro</div></div><button class='btn x' id=btnAP onclick=abrirPuertaR()>🔓 Abrir puerta</button></div></div><div class='card scanbox' id=scBox><div class=vw><video id=cam playsinline muted autoplay></video><div class=marco></div></div><p id=scMsg class=mu style='text-align:center;margin:10px 0 0'>Abriendo cámara…</p></div><div id=scRes></div><div class=card><b>¿No trae el carnet?</b><div class=row style='margin-top:8px'><input id=scQ placeholder='ID, cédula o nombre' style='flex:1'><button class=btn onclick=scanManual()>Ver</button></div></div>";
 $("scQ").addEventListener("keydown",function(e){if(e.key=="Enter")scanManual()});
 if(!PAGOINFO)run("datosPago",[PIN],function(L){PAGOINFO=L},function(){});
 cargarLib(JSQR).then(abrirCam,function(){$("scMsg").textContent="No se pudo cargar el lector. Revisa tu internet o busca por ID o cédula abajo."})}
@@ -317,6 +346,41 @@ if(PAGOINFO)go();else run("datosPago",[PIN],function(L){PAGOINFO=L;go()},functio
 function entradaScan(){busy("btnScE",1,"Registrando…");run("registrarEntrada",[PIN,F.id],function(t){toast("✔ "+t);verScan(F.id)},function(e){busy("btnScE",0);toast(e.message)})}
 function cobrarScan(){var c=Number(F.mensualidad)||0,d=Number(F.debe)||0;window.__mesesPago=c&&d?Math.max(1,Math.round(d/c)):1;window.__autoPago=1;abrir(F.id)}
 document.addEventListener("visibilitychange",function(){if(document.hidden)pararScan()});
+// ---------- Modo puerta: tablet fija en la entrada (gogym-fitness.github.io/?kiosco) ----------
+var KIOSCO=/kiosco/i.test(location.search+location.hash),KPIN="",KCAM=null,KT=null,KOCUPADO=0,KFAC="user",KVOLVER=null,KLAST={id:"",t:0},KAUDIO=null;
+function kInit(){document.body.className="kio";document.body.innerHTML="<div id=kio></div><div class=msg id=msg></div>";var c=lget("gg_info");if(c)INFO=c;
+var info=function(){run("appInfo",[],function(i){INFO=i||{};lset("gg_info",INFO)},function(){})};info();setInterval(info,3600000);
+KPIN=lget("gg_kpin")||"";KFAC=lget("gg_kcam")||"user";if(KPIN)kPantalla();else kActivar();
+if(navigator.wakeLock){var wl=function(){navigator.wakeLock.request("screen").catch(function(){})};wl();document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible")wl()})}
+document.addEventListener("pointerdown",function(){try{if(!KAUDIO)KAUDIO=new (window.AudioContext||window.webkitAudioContext)();if(KAUDIO.state=="suspended")KAUDIO.resume()}catch(e){}},true)}
+function kActivar(){kParar();$("kio").innerHTML="<div class=kw><div class=kmain><img src='logo.png' class=klogo alt='Go Gym'><h1>Modo puerta</h1><p class=ksb>Esta tablet va a quedar fija en la entrada leyendo los carnets.<br>Escribe la clave del equipo para activarla.</p><div class=kpad><input id=kPin type=password inputmode=numeric placeholder='Clave del equipo'><button class='btn w' id=btnKA onclick=kActivarOk()>Activar</button><p id=kAE class=bad></p></div></div></div>";$("kPin").addEventListener("keydown",function(e){if(e.key=="Enter")kActivarOk()});setTimeout(function(){var e=$("kPin");if(e)e.focus()},200)}
+function kActivarOk(){var p=$("kPin").value.trim();if(!p){$("kAE").textContent="Escribe la clave";return}busy("btnKA",1,"Revisando…");run("login",[p],function(){KPIN=p;lset("gg_kpin",p);kPantalla()},function(e){busy("btnKA",0);$("kAE").textContent=e.message})}
+function kPantalla(){$("kio").innerHTML="<div class=kw><div class=khd><img src='logo.png' class=klogo id=kLogo alt='Go Gym'><div id=kclock></div></div><div class=kmain><h1>Muestra tu carnet QR</h1><p class=ksb>Ábrelo en tu app Go Gym → “Tu carnet” y ponlo frente a la cámara</p><div class='kcam"+(KFAC=="user"?" selfie":"")+"' id=kCamBox><video id=kv playsinline muted autoplay></video><div class=marco></div></div><p id=kmsg class=ksb>Abriendo cámara…</p><div class=kbtns><button class='btn x' onclick=kCed()>🔢 Entrar con mi cédula</button><button class='btn x' onclick=kGirar() title='Cambiar de cámara'>🔄</button></div></div></div><div id=kres></div>";
+kReloj();clearInterval(window.__kc);window.__kc=setInterval(kReloj,15000);
+var lg=$("kLogo"),tm=null;lg.addEventListener("pointerdown",function(){tm=setTimeout(kSalir,3000)});["pointerup","pointerleave","pointercancel"].forEach(function(ev){lg.addEventListener(ev,function(){clearTimeout(tm)})});
+cargarLib(JSQR).then(kCamara,function(){$("kmsg").textContent="Sin internet para leer carnets. Usa tu cédula."})}
+function kReloj(){var e=$("kclock");if(e)e.textContent=new Date().toLocaleTimeString("es-VE",{hour:"numeric",minute:"2-digit"})}
+function kCamara(){kParar();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("kmsg").textContent="Esta tablet no deja usar la cámara aquí. Usa tu cédula.";return}
+navigator.mediaDevices.getUserMedia({video:{facingMode:KFAC,width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(st){var v=$("kv");if(!v){st.getTracks().forEach(function(t){t.stop()});return}KCAM=st;v.srcObject=st;var p=v.play();if(p&&p.catch)p.catch(function(){});$("kmsg").textContent="Buscando carnet…";kLeer()},function(){$("kmsg").textContent="Dale permiso de cámara a esta página (o usa tu cédula)."})}
+function kParar(){if(KT){cancelAnimationFrame(KT);KT=null}if(KCAM){KCAM.getTracks().forEach(function(t){t.stop()});KCAM=null}}
+function kLeer(){var v=$("kv");if(!v||!KCAM)return;if(!KOCUPADO&&v.readyState>=2&&v.videoWidth){var w=520,h=Math.round(v.videoHeight*w/v.videoWidth),c=window.__kcv||(window.__kcv=document.createElement("canvas"));c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);var r=window.jsQR&&jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});var id=r&&leerID(r.data);if(id&&!(id==KLAST.id&&Date.now()-KLAST.t<8000)){KLAST={id:id,t:Date.now()};if(navigator.vibrate)navigator.vibrate(120);kPase(id,"","")}}KT=requestAnimationFrame(kLeer)}
+function kGirar(){KFAC=KFAC=="user"?"environment":"user";lset("gg_kcam",KFAC);var b=$("kCamBox");if(b)b.classList.toggle("selfie",KFAC=="user");kCamara()}
+function kTono(ok){try{var a=KAUDIO||(KAUDIO=new (window.AudioContext||window.webkitAudioContext)());var nota=function(f,t0,d){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.35,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)};if(ok){nota(880,0,.15);nota(1320,.16,.25)}else{nota(330,0,.25);nota(220,.27,.4)}}catch(e){}}
+function kOv(cls,html,seg){clearTimeout(KVOLVER);clearInterval(window.__kcd);var r=$("kres");r.innerHTML="<div class='kov "+cls+"' id=kOv>"+html+(seg?"<div class=kcnt id=kCnt>Toca la pantalla para continuar</div>":"")+"</div>";if(seg){var n=seg;var cnt=function(){var e=$("kCnt");if(e)e.textContent="Volviendo en "+n+" s · toca para continuar";n--};cnt();window.__kcd=setInterval(cnt,1000);KVOLVER=setTimeout(kCerrar,seg*1000);$("kOv").addEventListener("click",function(e){if(!e.target.closest("a,button,input"))kCerrar()})}}
+function kCerrar(){clearTimeout(KVOLVER);clearInterval(window.__kcd);var r=$("kres");if(r)r.innerHTML="";KOCUPADO=0}
+function kPase(id,ced,t4){KOCUPADO=1;kOv("neu","<div class=kspin></div><div class=ksub style='margin-top:18px'>Revisando…</div>",0);
+run("puertaPase",[KPIN,id||"",ced||"",t4||""],function(r){kTono(r.pasa&&!r.repetido);kResultado(r)},function(e){kTono(false);var m=e.message||"";if(/clave incorrecta/i.test(m)){ldel("gg_kpin");KPIN="";kCerrar();kActivar();return}kOv("wa","<div class=kbig>!</div><div class=knom>"+esc(m)+"</div><div class=ksub>Intenta otra vez o pregunta en recepción.</div>",5)})}
+function kResultado(r){var nom=esc(String(r.nombre||"").split(" ")[0]);
+if(r.pasa&&r.repetido){kOv("wa","<div class=kbig>YA ENTRASTE</div><div class=knom>"+nom+", tu entrada ya quedó registrada</div><div class=ksub>Por seguridad la puerta no se abre dos veces seguidas con el mismo carnet. Si no alcanzaste a pasar, avisa en recepción.</div>",6);return}
+if(r.pasa){var pu=r.puerta=="abierta"?"🔓 Puerta abierta, empuja y pasa":(r.puerta=="error"?"⚠️ La puerta no respondió: avisa en recepción":"Pasa adelante");var av=r.estado=="Por vencer"?"<div class=ksub style='color:#FFC94D'>Tu mensualidad vence el "+esc(r.pagadoHasta)+". ¡Renueva a tiempo!</div>":"";
+kOv("ok","<div class=kbig>✔ PASA</div><div class=knom>¡Bienvenido, "+nom+"! 💪</div><div class=ksub>"+pu+"</div>"+av+(r.hora?"<div class=ksub style='color:#9fdcb4;font-size:17px'>Entrada registrada "+esc(String(r.hora).toLowerCase())+"</div>":""),r.estado=="Por vencer"?7:5);return}
+kOv("no","<div class=kbig>✖ NO PASA</div><div class=knom>"+nom+", tu membresía no está al día</div><div class=kbox>"+estadoH(r).replace(/<div class=.big[^>]*>[^<]*<\/div>/,"")+"</div><div class=ksub>Pasa por recepción para ponerte al día.</div>",15)}
+function kCed(){KOCUPADO=1;kOv("neu","<div class=kpad><h1 style='font-family:Anton;font-size:38px;margin:0 0 6px'>Entrar con tu cédula</h1><label class=mu>Tu cédula</label><input id=kC inputmode=numeric autocomplete=off><label class=mu>Últimos 4 números de tu teléfono</label><input id=kT inputmode=numeric maxlength=4 autocomplete=off><div class=row style='margin-top:16px'><button class='btn' style='flex:1;min-height:60px;font-size:20px' onclick=kCedOk()>Entrar</button><button class='btn x' style='min-height:60px' onclick=kCerrar()>Cancelar</button></div></div>",0);setTimeout(function(){var e=$("kC");if(e)e.focus()},100);$("kT").addEventListener("keydown",function(e){if(e.key=="Enter")kCedOk()});KVOLVER=setTimeout(kCerrar,45000)}
+function kCedOk(){var c=$("kC").value.trim(),t=$("kT").value.trim();if(!c||t.length!=4){toast("Escribe tu cédula y los 4 últimos números de tu teléfono");return}kPase("",c,t)}
+function kSalir(){KOCUPADO=1;kOv("neu","<div class=kpad><h1 style='font-family:Anton;font-size:34px;margin:0 0 6px'>Salir del modo puerta</h1><label class=mu>Clave del equipo</label><input id=kSP type=password inputmode=numeric><div class=row style='margin-top:16px'><button class=btn style='flex:1' onclick=kSalirOk()>Salir</button><button class='btn x' onclick=kCerrar()>Cancelar</button></div></div>",0);setTimeout(function(){var e=$("kSP");if(e)e.focus()},100)}
+function kSalirOk(){if($("kSP").value.trim()!=KPIN){toast("Clave incorrecta");return}kParar();ldel("gg_kpin");location.href=location.pathname}
+// Recepción: abrir la puerta a mano (visitas, entrenadores, pase del día)
+function abrirPuertaR(){busy("btnAP",1,"Abriendo…");run("abrirPuerta",[PIN],function(r){busy("btnAP",0);toast(r=="abierta"?"🔓 Puerta abierta 4 segundos":(r=="sin_cerradura"?"La cerradura todavía no está conectada":"⚠️ La puerta no respondió. Revisa el Wi-Fi del Shelly"))},function(e){busy("btnAP",0);toast(e.message)})}
 init();
 if(CED&&M)cargarYo();
 </script>
