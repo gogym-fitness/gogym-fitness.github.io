@@ -134,6 +134,14 @@ body.kio{overflow:hidden;background:var(--bk)}
 .kpad label{font-size:16px}
 .kspin{width:64px;height:64px;border-radius:50%;border:6px solid var(--ln);border-top-color:var(--or);animation:kgira .8s linear infinite}
 @keyframes kgira{to{transform:rotate(360deg)}}
+.pe{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}.pe:last-of-type{border-bottom:0}
+.pen{flex:0 0 30px;height:30px;border-radius:10px;background:rgba(242,106,27,.16);color:var(--or2);font-weight:800;display:flex;align-items:center;justify-content:center}
+.pd{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pd span{background:var(--pn);border:1px solid var(--ln);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.pe details summary,.card details summary{cursor:pointer;color:var(--or2);font-size:13px;margin-top:6px}
+.pc{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(63,185,107,.1);border:1px solid rgba(63,185,107,.3);font-size:14px}
+.palert{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.4);font-size:14px}
+.pchk{display:inline-flex;gap:8px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:14px;cursor:pointer}.pchk input{width:auto;min-height:0;margin:2px 0 0}
+.pdays{position:sticky;top:0;z-index:3;background:var(--bk);padding:8px 0;margin-top:8px;flex-wrap:nowrap;overflow-x:auto}.pdays .btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -153,13 +161,13 @@ body.kio{overflow:hidden;background:var(--bk)}
 <div id="yo" style="display:none"><header><div class="hd"><div class="logo"><img src="logo.png" alt="Go Gym"></div><div class="row"><span class="av" id="avY"></span><button class="btn x sm" onclick="salir()">Salir</button></div></div></header><main id="yoM"></main>
 <nav class="bot" id="nbY"><button data-v="0" class="on"><b>🏠</b>Inicio</button><button data-v="1"><b>📝</b>Mi entreno</button><button data-v="2"><b>💡</b>Tips</button><button data-v="3"><b>📍</b>Gym</button></nav></div>
 <div id="app" style="display:none"><header><div class="hd"><div class="logo"><img src="logo.png" alt="Go Gym"></div><div style="text-align:right"><div class="who" id="whoA"></div><button class="btn x sm" onclick="salir()">Salir</button></div></div>
-<nav class="top" id="nav"><button data-t="hoy" class="on">Hoy</button><button data-t="scan">📷 Escanear</button><button data-t="buscar">Buscar</button><button data-t="lista">Miembros</button><button data-t="nuevo">Nuevo miembro</button><button data-t="tips">Tips y avisos</button><button data-t="gastos">Gastos</button><button data-t="dinero" id="tDin" style="display:none">Negocio</button></nav></header><main>
+<nav class="top" id="nav"><button data-t="hoy" class="on">Hoy</button><button data-t="scan">📷 Escanear</button><button data-t="buscar">Buscar</button><button data-t="lista">Miembros</button><button data-t="nuevo">Nuevo miembro</button><button data-t="planes">🏋️ Planes</button><button data-t="tips">Tips y avisos</button><button data-t="gastos">Gastos</button><button data-t="dinero" id="tDin" style="display:none">Negocio</button></nav></header><main>
 <section id="s-hoy"></section>
 <section id="s-scan" style="display:none"></section>
 <section id="s-buscar" style="display:none"><div class="card"><div class="row"><input id="q" placeholder="ID, cédula o nombre" style="flex:1"><button class="btn" onclick="buscar()">Buscar</button></div><div id="res"></div></div><div id="ficha"></div></section>
 <section id="s-lista" style="display:none"><div class="card"><select id="fil" onchange="lista()"><option>Todos</option><option>Al día</option><option>Por vencer</option><option>Vencido</option><option>Sin pago</option><option>No vienen</option></select><div id="lst" class="mu" style="margin-top:8px"></div></div></section>
 <section id="s-nuevo" style="display:none"></section>
-<section id="s-tips" style="display:none"></section>
+<section id="s-planes" style="display:none"></section><section id="s-tips" style="display:none"></section>
 <section id="s-gastos" style="display:none"></section>
 <section id="s-dinero" style="display:none"></section>
 </main></div>
@@ -168,7 +176,7 @@ body.kio{overflow:hidden;background:var(--bk)}
 var PIN="",ROL="",CED="",T4="",INFO={},M=null,F=null,NL=String.fromCharCode(10),YV=0,PUERTA=/puerta/i.test(location.search+location.hash);
 var V=["inicio","rutina","tips","gym"],TI={"Alimentación":"🥗","Entrenamiento":"🏋️","Aviso":"📣","Promoción":"🔥","Reto":"🏆"};
 // Acciones que guardan en las hojas: no se repiten si alguien toca dos veces
-var GUARDA={registrarPago:1,registrarEntrada:1,anotar:1,borrarAnotado:1,registrarse:1,registrarMiembro:1,registrarGasto:1,guardarMiembro:1,anotarMedidas:1,publicarTip:1,mostrarTip:1},ENCURSO={};
+var GUARDA={registrarPago:1,registrarEntrada:1,anotar:1,borrarAnotado:1,registrarse:1,registrarMiembro:1,registrarGasto:1,guardarMiembro:1,anotarMedidas:1,publicarTip:1,mostrarTip:1,guardarPlan:1},ENCURSO={};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t){var m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(window.__tt);window.__tt=setTimeout(function(){m.style.display="none"},3200)}
@@ -206,7 +214,7 @@ var s=lget("gg_m");if(s){$("ced").value=s[0];$("t4").value=s[1];CED=s[0];T4=s[1]
 function modo(n){["M","E","N"].forEach(function(k,i){$("f"+k).style.display=n==i+1?"":"none";$("b"+k).classList.toggle("on",n==i+1)});$("lerr").textContent="";if(n==3)formReg("fN",0)}
 function salir(){if($("yo").style.display!="none"){ldel("gg_m");ldel("gg_yo")}location.reload()}
 function entrar(){PIN=$("pin").value;if(!PIN){$("lerr").textContent="Escribe la clave";return}busy("btnE",1,"Entrando…");$("lerr").textContent="";run("login",[PIN],function(r){busy("btnE",0);ROL=r;$("login").style.display="none";$("app").style.display="block";$("whoA").textContent=r=="dueno"?"Dueño":"Recepción y administración";if(r=="dueno")$("tDin").style.display="";ir("hoy")},function(e){busy("btnE",0);$("lerr").textContent=e.message})}
-function ir(t){if(t!="scan")pararScan();document.querySelectorAll("#nav button").forEach(function(x){x.classList.toggle("on",x.dataset.t==t)});["hoy","scan","buscar","lista","nuevo","tips","gastos","dinero"].forEach(function(k){var s=$("s-"+k);s.style.display=k==t?"":"none";if(k==t){s.classList.remove("fade");void s.offsetWidth;s.classList.add("fade")}});if(t=="hoy")cargarHoy();if(t=="scan")iniciarScan();if(t=="lista")lista();if(t=="nuevo")formReg("s-nuevo",1);if(t=="tips")cargarTips();if(t=="dinero")cargarDinero();if(t=="gastos")cargarGastos();if(t=="buscar")setTimeout(function(){$("q").focus()},50);window.scrollTo(0,0)}
+function ir(t){if(t!="scan")pararScan();document.querySelectorAll("#nav button").forEach(function(x){x.classList.toggle("on",x.dataset.t==t)});["hoy","scan","buscar","lista","nuevo","planes","tips","gastos","dinero"].forEach(function(k){var s=$("s-"+k);s.style.display=k==t?"":"none";if(k==t){s.classList.remove("fade");void s.offsetWidth;s.classList.add("fade")}});if(t=="hoy")cargarHoy();if(t=="scan")iniciarScan();if(t=="lista")lista();if(t=="nuevo")formReg("s-nuevo",1);if(t=="tips")cargarTips();if(t=="planes")cargarPlanes();if(t=="dinero")cargarDinero();if(t=="gastos")cargarGastos();if(t=="buscar")setTimeout(function(){$("q").focus()},50);window.scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){ir(b.dataset.t)}});
 document.querySelectorAll("#nbY button").forEach(function(b){b.onclick=function(){verY(Number(b.dataset.v))}});
 document.addEventListener("click",function(e){if(e.target.closest("a,button,input,select"))return;var t=e.target.closest("[data-id]");if(t&&PIN)abrir(t.dataset.id)});
@@ -233,7 +241,7 @@ function abrir(id){ir("buscar");$("ficha").innerHTML="<div class=sk style='heigh
 h+="<div class=card><div class=row style='justify-content:space-between'><div><b style='font-size:20px'>"+esc(m.nombre)+"</b><br><span class=mu>"+esc(m.id)+" · C.I. "+esc(m.cedula)+" · "+esc(m.plan)+" "+money(m.mensualidad)+"</span></div>"+pill(m.estado)+"</div>";
 h+="<table style='margin-top:8px'><tr><td>Pagado hasta</td><td><b>"+esc(m.pagadoHasta||"—")+"</b>"+(m.pagadoHasta?" ("+esc(m.dias)+" días)":"")+"</td></tr>"+(m.debe?"<tr><td>Debe</td><td class=bad><b>"+money(m.debe)+"</b></td></tr>":"")+"<tr><td>Visitas</td><td>"+m.visSemana+" esta semana · "+m.visMes+" este mes · racha de "+m.racha+" sem.</td></tr><tr><td>Última entrada</td><td>"+esc(m.ultima||"—")+"</td></tr><tr><td>Zumba/Yoga</td><td>"+(m.clases=="Sí"?esc(m.estadoClases)+" · hasta "+esc(m.clasesHasta):"No inscrito")+"</td></tr><tr><td>Objetivo</td><td>"+esc(m.objetivo||"—")+" · "+esc(m.diasSemana)+" días · "+esc(m.nivel)+"</td></tr><tr><td>Entrenador</td><td>"+esc(m.entrenador||"—")+"</td></tr><tr><td>Teléfono</td><td>"+esc(m.tel)+"</td></tr><tr><td>Cumpleaños</td><td>"+esc(m.nacimiento)+(m.diasCumple!==""&&m.diasCumple<=7?" 🎂 en "+esc(m.diasCumple)+" días":"")+"</td></tr>"+(m.notas?"<tr><td>Notas</td><td>"+esc(m.notas)+"</td></tr>":"")+"</table>";
 h+="<div class=row style='margin-top:12px'>"+(m.pasa&&!m.entroHoy?"<button class=btn id=btnEnt onclick=entrada()>Registrar entrada</button>":(m.entroHoy?"<span class=ok>✔ Ya entró hoy</span>":"<span class=bad>Cobrar antes de pasar</span>"))+(m.wa?" <a class='btn g' target=_blank href='"+esc(m.wa)+"'>WhatsApp</a>":"")+"</div></div>";
-h+="<div class=row style='margin:4px 0 10px'><button class='btn x' onclick=editar()>✏️ Editar datos</button><button class='btn x' onclick=medidas()>📏 Anotar medidas</button><button class='btn x' onclick=carnet()>🪪 Carnet QR</button></div><div id=accBox></div>";
+h+="<div class=row style='margin:4px 0 10px'><button class='btn x' onclick=editar()>✏️ Editar datos</button><button class='btn x' onclick=medidas()>📏 Anotar medidas</button><button class='btn x' onclick=planDesdeFicha()>🏋️ Plan</button><button class='btn x' onclick=carnet()>🪪 Carnet QR</button></div><div id=accBox></div>";
 if(m.pagos){h+="<div class=card><b>Pagos</b>"+(m.pagos.length?"<table>"+m.pagos.map(function(p){return "<tr><td>"+esc(p.fecha)+"</td><td style='color:var(--tx)'>"+esc(p.concepto)+"</td><td style='text-align:right;color:var(--tx)'>"+money(p.monto)+"</td></tr>"}).join("")+"</table>":"<p class=mu>Sin pagos todavía.</p>")+"<div id=pagoBox style='margin-top:10px'><button class='btn w' onclick=formPago()>+ Registrar pago</button></div></div>"}
 if(m.diario&&m.diario.dias.length){h+="<div class=card><b>Lo que ha entrenado</b><p class=mu>Lo anota el miembro en su app.</p>"+m.diario.dias.slice(0,5).map(function(x){return "<div style='padding:8px 0;border-bottom:1px solid var(--ln)'><b>"+esc(x.fecha)+"</b><br>"+x.items.map(function(y){return itemTxt(y)}).join("<br>")+"</div>"}).join("")+"</div>"}
 h+=rutinaH(m.rutina)+progresoH(m.progreso);$("ficha").innerHTML=h;window.scrollTo(0,0);if(window.__autoPago&&m.pagos){window.__autoPago=0;formPago();setTimeout(function(){var b=$("pagoBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},400)}},function(e){$("ficha").innerHTML=errH(e.message,"abrir(\""+esc(id)+"\")")})}
@@ -278,7 +286,7 @@ h+="<div class=card id=cQR style='text-align:center'><b>🪪 Tu carnet</b><div c
 h+=progresoH(m.progreso);
 h+="<div class=card><b>Tu membresía</b><table><tr><td>Pagado hasta</td><td><b>"+esc(m.pagadoHasta||"—")+"</b></td></tr><tr><td>Zumba/Yoga</td><td>"+(m.clases=="Sí"?esc(m.estadoClases)+" · hasta "+esc(m.clasesHasta):"No inscrito")+"</td></tr><tr><td>Tu objetivo</td><td>"+esc(m.objetivo||"—")+" · "+esc(m.diasSemana)+" días · "+esc(m.nivel)+"</td></tr>"+(m.entrenador?"<tr><td>Entrenador</td><td>"+esc(m.entrenador)+"</td></tr>":"")+"</table></div>";
 h+="<div class=card><b>Tus últimos pagos</b>"+(m.pagos.length?"<table>"+m.pagos.map(function(p){return "<tr><td>"+esc(p.fecha)+"</td><td style='color:var(--tx)'>"+esc(p.concepto)+"</td><td style='text-align:right;color:var(--tx)'>"+money(p.monto)+"</td></tr>"}).join("")+"</table>":"<p class=mu>Sin pagos registrados.</p>")+"</div>"}
-if(v=="rutina"){h+=entrenoH()}
+if(v=="rutina"){h+=planSocioH()+entrenoH()}
 if(v=="tips"){h+="<h2>Tips y avisos</h2>"+((i.tips||[]).length?i.tips.map(function(t){return tipH(t,0)}).join(""):emp("💡","Pronto publicamos consejos aquí."))}
 if(v=="gym"){h+="<div class='card hero'><h2 style='margin:0'>Go Gym & Fitness</h2><div class=mu>"+esc(i.dir||"")+"</div></div><div class=card><b>Horario</b><p style='margin:6px 0 0'>"+esc(i.horario||"")+"</p></div>"+clasesH(m.clasesSemana)+"<div class=card><b>Escríbenos y síguenos</b>"+(socH(i)||"<p class=mu>Pronto.</p>")+"</div>"}
 h+="<p class=upd id=upd></p>";
@@ -387,6 +395,341 @@ function kSalir(){KOCUPADO=1;kOv("neu","<div class=kpad><h1 style='font-family:A
 function kSalirOk(){if($("kSP").value.trim()!=KPIN){toast("Clave incorrecta");return}kParar();ldel("gg_kpin");location.href=location.pathname}
 // Recepción: abrir la puerta a mano (visitas, entrenadores, pase del día)
 function abrirPuertaR(){busy("btnAP",1,"Abriendo…");run("abrirPuerta",[PIN],function(r){busy("btnAP",0);toast(r=="abierta"?"🔓 Puerta abierta 4 segundos":(r=="sin_cerradura"?"La cerradura todavía no está conectada":"⚠️ La puerta no respondió. Revisa el Wi-Fi del Shelly"))},function(e){busy("btnAP",0);toast(e.message)})}
+// ===== GO GYM · MOTOR DE PLANES DE ENTRENAMIENTO =====
+// Basado en ACSM (2009 Progression Models y 2026 Position Stand), PAR-Q+ 2025 y equipos reales del gym.
+var PX = (function () {
+  // ---------- Biblioteca de ejercicios (solo equipos que hay en Go Gym) ----------
+  // n: nombre · eq: equipo · lv: nivel mínimo (0 inicial, 1 principiante, 2 intermedio, 3 avanzado)
+  // no: limitaciones con las que NO se usa · c: cómo hacerlo · q: búsqueda de video
+  var LIB = {
+    rodilla: [
+      { n: "Sentadilla goblet con mancuerna", eq: "Mancuerna", lv: 0, no: ["rodilla"], c: "Mancuerna pegada al pecho, pies al ancho de hombros, baja como si te sentaras, rodillas en la línea de los pies y espalda recta.", q: "sentadilla goblet mancuerna técnica" },
+      { n: "Sentadilla en Smith (jaula)", eq: "Jaula multifunción", lv: 0, p: 2, no: ["rodilla"], c: "Barra sobre los trapecios, pies un poco adelante, baja controlado hasta muslos paralelos y sube empujando con todo el pie. Pon los topes de seguridad.", q: "sentadilla en multipower smith técnica" },
+      { n: "Sentadilla libre con barra (rack)", eq: "Rack de sentadilla", lv: 1, p: 3, no: ["rodilla", "espalda"], c: "Barra en la espalda alta, pecho arriba, rompe con cadera y rodillas a la vez, baja a paralelo y sube sin redondear la espalda. Siempre con los soportes de seguridad.", q: "sentadilla libre con barra técnica correcta" },
+      { n: "Sentadilla a banco con mancuerna", eq: "Banco + mancuerna", lv: 0, no: [], c: "Siéntate suave en el banco y levántate sin impulso. El banco marca la profundidad para cuidar la rodilla.", q: "sentadilla al cajón con mancuerna" },
+      { n: "Sentadilla búlgara con mancuernas", eq: "Banco + mancuernas", lv: 2, no: ["rodilla"], c: "Pie de atrás sobre el banco, baja recto hasta que la rodilla de atrás casi toque el piso; el peso va en la pierna de adelante.", q: "sentadilla búlgara mancuernas técnica" },
+      { n: "Zancada atrás con mancuernas", eq: "Mancuernas", lv: 1, no: ["rodilla"], c: "Da un paso largo hacia atrás, baja controlado y vuelve empujando con el talón de adelante.", q: "zancada hacia atrás mancuernas técnica" }
+    ],
+    cadera: [
+      { n: "Hip thrust en máquina", eq: "Máquina de hip thrust", lv: 0, no: [], c: "Espalda alta apoyada, pies firmes, sube la cadera apretando glúteos y aguanta 1 segundo arriba. No arquees la espalda baja.", q: "hip thrust en máquina técnica" },
+      { n: "Puente de glúteo en el piso", eq: "Colchoneta", lv: 0, iso: 1, no: [], c: "Acostado boca arriba, rodillas dobladas, sube la cadera apretando glúteos y baja lento.", q: "puente de glúteo técnica" },
+      { n: "Peso muerto rumano con mancuernas", eq: "Mancuernas", lv: 1, no: ["espalda"], c: "Rodillas un poco dobladas, lleva la cadera hacia atrás con la espalda recta y las mancuernas pegadas a las piernas hasta sentir los isquios.", q: "peso muerto rumano mancuernas técnica" },
+      { n: "Peso muerto rumano con barra", eq: "Barra", lv: 2, p: 3, no: ["espalda"], c: "Igual que con mancuernas: cadera atrás, barra pegada a las piernas, espalda neutra. Sube apretando glúteos.", q: "peso muerto rumano barra técnica" },
+      { n: "Pull-through en polea baja (jaula)", eq: "Jaula · polea baja", lv: 1, no: [], c: "De espaldas a la polea, cuerda entre las piernas, lleva la cadera atrás y estírate apretando glúteos.", q: "pull through polea glúteos" }
+    ],
+    empujeH: [
+      { n: "Press con mancuernas en banco plano", eq: "Banco + mancuernas", lv: 0, no: [], c: "Escápulas juntas y apoyadas, baja las mancuernas a los lados del pecho con codos a 45° y empuja arriba.", q: "press banca con mancuernas técnica" },
+      { n: "Press de banca en Smith (jaula)", eq: "Jaula multifunción + banco", lv: 0, no: ["hombro"], c: "Barra a la altura del pecho medio, baja controlado hasta rozar el pecho y empuja sin despegar la espalda.", q: "press banca en multipower técnica" },
+      { n: "Press de banca con barra (rack)", eq: "Rack + banco", lv: 1, p: 3, no: ["hombro"], c: "Pies firmes, escápulas atrás, baja la barra al pecho medio y empuja. Usa los soportes de seguridad o pide que te ayuden.", q: "press de banca con barra técnica correcta" },
+      { n: "Press inclinado con mancuernas", eq: "Banco inclinado + mancuernas", lv: 0, p: 2, no: [], c: "Banco a 30°, mancuernas a la altura del pecho alto, empuja arriba juntándolas sin chocar.", q: "press inclinado mancuernas técnica" },
+      { n: "Flexiones con manos en el banco", eq: "Banco", lv: 0, no: [], c: "Manos en el borde del banco, cuerpo recto como tabla, baja el pecho al banco y empuja.", q: "flexiones inclinadas en banco" }
+    ],
+    empujeV: [
+      { n: "Press de hombro con mancuernas sentado", eq: "Banco + mancuernas", lv: 0, no: ["hombro"], c: "Espalda apoyada, mancuernas a la altura de las orejas, empuja arriba sin arquear la espalda.", q: "press de hombro mancuernas sentado técnica" },
+      { n: "Press militar en Smith (jaula)", eq: "Jaula multifunción + banco", lv: 1, p: 3, no: ["hombro"], c: "Sentado, barra delante de la cara, empuja hasta estirar los brazos y baja a la barbilla.", q: "press militar en multipower técnica" },
+      { n: "Elevaciones laterales con mancuernas", eq: "Mancuernas", lv: 0, iso: 1, no: [], c: "Codos un poco doblados, sube los brazos a los lados hasta la altura de los hombros, sin impulso.", q: "elevaciones laterales técnica correcta" }
+    ],
+    tironH: [
+      { n: "Remo con mancuerna a una mano en banco", eq: "Banco + mancuerna", lv: 0, no: [], c: "Mano y rodilla en el banco, espalda plana, lleva la mancuerna hacia la cadera apretando la espalda.", q: "remo con mancuerna a una mano técnica" },
+      { n: "Remo en polea baja sentado (jaula)", eq: "Jaula · polea baja", lv: 0, no: [], c: "Pecho arriba, lleva el agarre al ombligo juntando las escápulas, sin balancear el cuerpo.", q: "remo en polea baja técnica" },
+      { n: "Remo en T", eq: "Máquina de remo T", lv: 1, p: 3, no: ["espalda"], c: "Rodillas dobladas, espalda recta y fija, jala hacia el pecho bajo y baja controlado. No redondees la espalda.", q: "remo en T técnica correcta" },
+      { n: "Remo con pecho apoyado en banco inclinado", eq: "Banco inclinado + mancuernas", lv: 0, no: [], c: "Pecho apoyado en el banco, jala las mancuernas hacia atrás juntando escápulas. Cuida la espalda baja.", q: "remo pecho apoyado banco inclinado mancuernas" }
+    ],
+    tironV: [
+      { n: "Jalón al pecho en polea alta (jaula)", eq: "Jaula · polea alta", lv: 0, no: [], c: "Agarre un poco más ancho que los hombros, jala la barra al pecho alto llevando los codos hacia abajo.", q: "jalón al pecho polea técnica" },
+      { n: "Dominadas en la jaula", eq: "Jaula · barra de dominadas", lv: 2, p: 3, no: ["hombro"], c: "Cuelga con brazos estirados, sube hasta pasar la barbilla de la barra y baja completo.", q: "dominadas técnica correcta" },
+      { n: "Pullover en polea alta", eq: "Jaula · polea alta", lv: 1, iso: 1, no: ["hombro"], c: "Brazos casi rectos, lleva la barra desde arriba hasta los muslos usando la espalda.", q: "pullover en polea alta" }
+    ],
+    biceps: [
+      { n: "Curl en máquina de bíceps", eq: "Máquina de bíceps", lv: 0, no: [], c: "Brazos apoyados, sube controlado y baja lento hasta casi estirar.", q: "curl en máquina de bíceps" },
+      { n: "Curl alterno con mancuernas", eq: "Mancuernas", lv: 0, no: [], c: "Codos pegados al cuerpo, sube girando la muñeca, sin balancear.", q: "curl alterno mancuernas técnica" },
+      { n: "Curl martillo", eq: "Mancuernas", lv: 0, no: [], c: "Palmas mirándose, sube sin mover los codos.", q: "curl martillo técnica" }
+    ],
+    triceps: [
+      { n: "Extensión de tríceps en polea alta (jaula)", eq: "Jaula · polea alta", lv: 0, no: [], c: "Codos pegados, empuja hacia abajo hasta estirar y vuelve controlado.", q: "extensión tríceps polea técnica" },
+      { n: "Press francés con mancuernas", eq: "Banco + mancuernas", lv: 1, no: ["hombro"], c: "Acostado, baja las mancuernas junto a la cabeza doblando solo los codos.", q: "press francés mancuernas" }
+    ],
+    cuad: [
+      { n: "Extensión de pierna en máquina", eq: "Máquina de extensión", lv: 0, no: [], c: "Espalda apoyada, sube hasta casi estirar, aguanta 1 segundo y baja lento. Con molestia de rodilla, usa poco peso y solo el rango sin dolor.", q: "extensión de cuádriceps máquina técnica" }
+    ],
+    gluteo: [
+      { n: "Patada de glúteo en polea baja (jaula)", eq: "Jaula · polea baja", lv: 0, no: [], c: "Tobillera en la polea, lleva la pierna atrás apretando el glúteo sin arquear la espalda.", q: "patada de glúteo en polea" },
+      { n: "Hip thrust en máquina (bombeo)", eq: "Máquina de hip thrust", lv: 0, no: [], c: "Repeticiones controladas apretando arriba 2 segundos.", q: "hip thrust en máquina técnica" }
+    ],
+    pierna: [
+      { n: "Elevación de talones de pie con mancuernas", eq: "Mancuernas", lv: 0, no: [], c: "Sube en puntas lo más alto posible, aguanta 1 segundo y baja hasta estirar.", q: "elevación de talones de pie" }
+    ],
+    aperturas: [
+      { n: "Cruce de poleas (jaula)", eq: "Jaula · poleas", lv: 1, no: ["hombro"], c: "Un paso adelante, brazos un poco doblados, junta las manos al frente apretando el pecho.", q: "cruce de poleas técnica" }
+    ],
+    core: [
+      { n: "Plancha frontal", eq: "Colchoneta", lv: 0, no: [], c: "Codos bajo los hombros, cuerpo recto, aprieta abdomen y glúteos. Cuenta segundos, no repeticiones.", q: "plancha abdominal técnica" },
+      { n: "Dead bug", eq: "Colchoneta", lv: 0, no: [], c: "Boca arriba, espalda baja pegada al piso, estira brazo y pierna contrarios despacio.", q: "dead bug ejercicio" },
+      { n: "Pallof press en polea (jaula)", eq: "Jaula · polea media", lv: 1, no: [], c: "De lado a la polea, empuja el agarre al frente sin dejar que te gire.", q: "pallof press polea" },
+      { n: "Plancha lateral", eq: "Colchoneta", lv: 1, no: ["hombro"], c: "Apoyado en el codo, cadera arriba y cuerpo recto.", q: "plancha lateral técnica" }
+    ]
+  };
+
+  // ---------- Días tipo ----------
+  // P = principal (multiarticular), A = accesorio
+  var DIAS = {
+    FA: { t: "Cuerpo completo A", s: [["rodilla", "P"], ["empujeH", "P"], ["tironH", "P"], ["cadera", "P"], ["empujeV", "A", 2], ["core", "A"], ["biceps", "A"], ["pierna", "A"]] },
+    FB: { t: "Cuerpo completo B", s: [["cadera", "P"], ["tironV", "P"], ["empujeH", "P", 3], ["rodilla", "P", 1], ["triceps", "A"], ["core", "A", 1], ["gluteo", "A"], ["empujeV", "A", 2]] },
+    FC: { t: "Cuerpo completo C", s: [["rodilla", "P", 3], ["empujeH", "P", 1], ["tironH", "P", 1], ["gluteo", "A", 1], ["cuad", "A"], ["core", "A"], ["biceps", "A", 2], ["empujeV", "A"]] },
+    UA: { t: "Tren superior A", s: [["empujeH", "P"], ["tironH", "P"], ["empujeV", "P"], ["tironV", "P"], ["biceps", "A"], ["triceps", "A"], ["empujeV", "A", 2], ["core", "A"]] },
+    LA: { t: "Tren inferior A", s: [["rodilla", "P"], ["cadera", "P"], ["cuad", "A"], ["gluteo", "A"], ["pierna", "A"], ["core", "A"], ["rodilla", "A", 5]] },
+    UB: { t: "Tren superior B", s: [["empujeH", "P", 3], ["tironV", "P"], ["tironH", "P", 1], ["empujeH", "A", 0], ["empujeV", "A", 2], ["biceps", "A", 2], ["triceps", "A"], ["core", "A", 1]] },
+    LB: { t: "Tren inferior B", s: [["cadera", "P"], ["rodilla", "P", 1], ["rodilla", "A", 4], ["gluteo", "A"], ["cuad", "A"], ["pierna", "A"], ["core", "A", 2]] },
+    PU: { t: "Empuje: pecho, hombro y tríceps", s: [["empujeH", "P", 2], ["empujeV", "P"], ["empujeH", "A", 3], ["aperturas", "A"], ["empujeV", "A", 2], ["triceps", "A"], ["triceps", "A", 1]] },
+    PL: { t: "Tirón: espalda y bíceps", s: [["tironV", "P"], ["tironH", "P", 2], ["tironH", "A", 1], ["tironV", "A", 2], ["biceps", "A"], ["biceps", "A", 2], ["core", "A", 2]] },
+    LG: { t: "Piernas y glúteos", s: [["rodilla", "P"], ["cadera", "P", 3], ["rodilla", "A", 4], ["cuad", "A"], ["gluteo", "A"], ["pierna", "A"], ["core", "A"]] }
+  };
+  var SEM = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+  var CAL = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] };
+  var OBJ = { salud: "Salud y bienestar", grasa: "Bajar grasa", musculo: "Ganar músculo", fuerza: "Ganar fuerza", tono: "Tonificar" };
+  var NIV = ["Inicial", "Principiante", "Intermedio", "Avanzado"];
+  var EXP = { nunca: "Nunca ha entrenado con pesas", pausa: "Entrenó antes, lleva más de 3 meses sin entrenar", novato: "Entrena hace menos de 6 meses", inter: "Entrena hace 6 meses a 2 años", avanz: "Entrena hace más de 2 años" };
+
+  function nivel(ev) {
+    var l = { nunca: 0, pausa: 1, novato: 1, inter: 2, avanz: 3 }[ev.exp];
+    if (l == null) l = 0;
+    if (ev.cond === "baja" && l > 0) l--;
+    if (ev.cond === "baja" && ev.exp === "novato") l = 0;
+    if (ev.parq) l = Math.min(l, 1);
+    if (Number(ev.edad) >= 60) l = Math.min(l, 1);
+    return l;
+  }
+  function imc(ev) { var p = Number(ev.peso), e = Number(ev.estatura) / 100; return p && e ? Math.round(p / (e * e) * 10) / 10 : 0; }
+
+  // Series, repeticiones, descanso y esfuerzo según nivel, objetivo y tipo de ejercicio
+  function dosis(L, obj, rol, grupo) {
+    var s, r, d, rir;
+    if (grupo === "core") return { s: L === 0 ? 2 : 3, r: L === 0 ? "20-30 seg" : "30-45 seg", d: "45 seg", rir: "" };
+    if (L === 0) { s = 2; r = "12-15"; d = "60-90 seg"; rir = "Termina sintiendo que podías hacer 3 a 4 más"; }
+    else if (L === 1) { s = rol === "P" ? 3 : 2; r = "10-12"; d = rol === "P" ? "90 seg" : "60 seg"; rir = "Termina sintiendo que podías hacer 2 a 3 más"; }
+    else { s = rol === "P" ? (L === 3 ? 4 : 3) : 3; r = rol === "P" ? "8-10" : "10-12"; d = rol === "P" ? "2 min" : "75 seg"; rir = L === 3 ? "Termina a 1 o 2 repeticiones del fallo" : "Termina sintiendo que podías hacer 1 a 2 más"; }
+    if (obj === "fuerza" && rol === "P" && L >= 1) { r = L === 1 ? "6-8" : "4-6"; d = L === 1 ? "2 min" : "2-3 min"; s = L >= 2 ? (L === 3 ? 5 : 4) : 3; }
+    if (obj === "musculo" && L >= 1) { if (rol === "A") r = "10-15"; if (rol === "P" && L >= 2) r = "6-10"; }
+    if ((obj === "grasa" || obj === "tono" || obj === "salud") && L >= 1) { r = rol === "P" ? "10-12" : "12-15"; d = rol === "P" ? "60-75 seg" : "45-60 seg"; }
+    return { s: s, r: r, d: d, rir: rir };
+  }
+
+  function elegir(grupo, ev, L, ofs, usados, rol) {
+    var lim = ev.lim || [], pool = (LIB[grupo] || []).filter(function (x) { return x.lv <= L && !x.no.some(function (k) { return lim.indexOf(k) >= 0; }); });
+    if (!pool.length) pool = (LIB[grupo] || []).filter(function (x) { return x.lv <= L; });
+    if (!pool.length) return null;
+    // En los principales, quien ya entrena usa primero las variantes más exigentes (barra libre)
+    if (rol === "P") pool = pool.slice().sort(function (a, b) { return (a.iso || 0) - (b.iso || 0) || (L >= 2 ? (b.p || b.lv) - (a.p || a.lv) : 0); });
+    var i0 = (ofs || 0) % pool.length;
+    for (var k = 0; k < pool.length; k++) { var x = pool[(i0 + k) % pool.length]; if (!usados[x.n]) return x; }
+    return null;
+  }
+
+  function generar(ev) {
+    var L = nivel(ev), obj = ev.obj || "salud", diasQ = Math.max(2, Math.min(5, Number(ev.dias) || 3));
+    var maxF = L === 0 ? 3 : (L === 1 ? 4 : 5), nF = Math.min(diasQ, maxF), mins = Number(ev.min) || 60;
+    var nEj = mins <= 45 ? 5 : (mins <= 60 ? 6 : 8); if (L === 0) nEj = Math.min(nEj, 6);
+    var split;
+    if (nF === 2) split = ["FA", "FB"];
+    else if (nF === 3) split = ["FA", "FB", "FC"];
+    else if (nF === 4) split = ["UA", "LA", "UB", "LB"];
+    else split = ["UA", "LA", "PU", "PL", "LG"];
+    var im = imc(ev), lim = ev.lim || [], bajoImpacto = im >= 30 || lim.indexOf("rodilla") >= 0 || Number(ev.edad) >= 60;
+    var cardioMaq = bajoImpacto ? "bicicleta o caminadora inclinada caminando (sin trotar)" : "caminadora o bicicleta";
+    var cardioPost = obj === "grasa" ? "20-30 min de " + cardioMaq + " a ritmo en que puedas hablar pero no cantar" :
+      (obj === "musculo" || obj === "fuerza" ? "10 min de " + cardioMaq + " suave para soltar" : "15-20 min de " + cardioMaq + " a ritmo moderado");
+    var dias = [], calF = CAL[nF] || CAL[3], cardioQ = diasQ - nF, fIdx = 0;
+    for (var di = 0; di < 5; di++) {
+      var ent = { dia: SEM[di] };
+      var pos = calF.indexOf(di) >= 0 ? 0 : (cardioQ > 0 ? (cardioQ--, nF) : -1);
+      if (pos < 0) { ent.tipo = "descanso"; ent.titulo = "Descanso activo"; ent.txt = "Camina 30 minutos o ven a la clase de Zumba/Yoga. Estira y duerme bien: el músculo crece descansando."; dias.push(ent); continue; }
+      if (pos >= nF) { ent.tipo = "cardio"; ent.titulo = "Cardio y movilidad"; ent.txt = "30-40 min de " + cardioMaq + " a ritmo moderado + 10 min de estiramientos. También vale la clase de Zumba."; dias.push(ent); continue; }
+      var tpl = DIAS[split[fIdx++]], usados = {}, ej = [];
+      ent.tipo = "fuerza"; ent.titulo = tpl.t;
+      for (var si = 0; si < tpl.s.length && ej.length < nEj; si++) {
+        var sl = tpl.s[si], x = elegir(sl[0], ev, L, sl[2] || 0, usados, sl[1]);
+        if (!x) continue; usados[x.n] = 1;
+        var ds = dosis(L, obj, x.iso ? "A" : sl[1], sl[0]);
+        ej.push({ n: x.n, eq: x.eq, g: sl[0], s: ds.s, r: ds.r, d: ds.d, rir: ds.rir, c: x.c, q: x.q });
+      }
+      ent.ej = ej; ent.cardio = cardioPost;
+      dias.push(ent);
+    }
+    var semanas = L === 0 ? [
+      ["Semana 1", "Aprende la técnica. Usa un peso con el que hagas todas las repeticiones fácil. Anota el peso de cada ejercicio."],
+      ["Semana 2", "Repite y, si todo salió fácil, sube un poquito el peso en los ejercicios principales."],
+      ["Semana 3", "Pasa a 3 series en los ejercicios principales. Si completas las repeticiones con buena técnica, sube el peso."],
+      ["Semana 4", "Mantén el peso, enfócate en hacerlo perfecto y pide tu reevaluación en recepción."]
+    ] : (L === 1 ? [
+      ["Semana 1", "Encuentra tu peso: uno con el que llegues al número alto de repeticiones sintiendo que podías hacer 2 o 3 más."],
+      ["Semana 2", "Cuando completes el número alto de repeticiones en todas las series, sube el peso (2 a 5 lb en mancuernas)."],
+      ["Semana 3", "Sigue subiendo así. Si un día te sientes muy cansado, repite el peso anterior."],
+      ["Semana 4", "Semana de consolidación: mismos pesos con técnica perfecta. Pide tu reevaluación y nuevo plan."]
+    ] : [
+      ["Semana 1", "Pesos que te dejen 2 repeticiones en reserva. Anota todo."],
+      ["Semana 2", "Doble progresión: primero suma repeticiones; al llegar al tope en todas las series, sube el peso."],
+      ["Semana 3", "Semana más exigente: acércate a 1 repetición en reserva en los principales."],
+      ["Semana 4", "Descarga: haz 1 serie menos y baja el peso un 10%. Después, reevaluación y nuevo bloque."]
+    ]);
+    var reglas = [
+      "Calienta 5-8 min (" + cardioMaq + ") y haz 1 o 2 series ligeras antes del primer ejercicio.",
+      "La técnica va primero que el peso. Si duele (dolor punzante, no cansancio), para y avisa al entrenador.",
+      "Sube el peso solo cuando completes todas las repeticiones con buena técnica.",
+      "Anota en la app lo que hiciste cada día para ver tu progreso.",
+      "Toma agua, duerme 7-8 horas y come proteína en cada comida."
+    ];
+    if (obj === "grasa") reglas.push("Para bajar grasa lo que más pesa es la comida: come porciones moderadas, más verduras y proteína, y menos azúcar y harinas. Camina todos los días (meta 7.000-8.000 pasos).");
+    if (obj === "musculo") reglas.push("Para ganar músculo come suficiente: proteína en cada comida y no te saltes comidas.");
+    var plan = {
+      v: 1, nivel: NIV[L], objetivo: OBJ[obj], diasN: diasQ, fuerzaN: nF, min: mins, dias: dias, semanas: semanas, reglas: reglas,
+      cardio: "Meta de la semana: al menos 150 minutos de actividad moderada sumando el cardio del gym y caminar.",
+      bajoImpacto: bajoImpacto
+    };
+    // ---------- Notas solo para el entrenador / dueño ----------
+    var alertas = [], vigilar = [];
+    if (ev.parq) alertas.push("Respondió SÍ en el cuestionario de salud (PAR-Q+). Antes de subir la intensidad debe traer el visto bueno de su médico. Mientras tanto: plan suave, máquinas y supervisión.");
+    if (im >= 30) alertas.push("IMC " + im + ": cardio de bajo impacto (bici o caminadora inclinada), nada de saltos. Prioriza constancia y comida.");
+    if (Number(ev.edad) >= 60) alertas.push("Tiene " + ev.edad + " años: incluye equilibrio (pararse en un pie junto a un apoyo) y sube cargas despacio.");
+    if (lim.indexOf("rodilla") >= 0) vigilar.push("Rodilla: profundidad hasta donde no haya dolor (usa la sentadilla a banco). Nada de saltos. La extensión de pierna, con poco peso.");
+    if (lim.indexOf("espalda") >= 0) vigilar.push("Espalda baja: sin sentadilla libre ni peso muerto con barra al principio. Revisa que no arquee en el hip thrust y que mantenga la espalda recta en los remos.");
+    if (lim.indexOf("hombro") >= 0) vigilar.push("Hombro: sin press por encima de la cabeza ni dominadas. Codos a 45° en los press. Si molesta, baja el peso o el rango.");
+    var expTx = EXP[ev.exp] || "";
+    var resumen = (ev.nombre ? ev.nombre + ": " : "") + expTx + ", condición física " + (ev.cond || "media") + ". Nivel asignado: " + NIV[L] + ". Objetivo: " + OBJ[obj] + ". " +
+      nF + " días de pesas" + (diasQ > nF ? " + " + (diasQ - nF) + " de cardio" : "") + " por semana, sesiones de " + mins + " min.";
+    var porque = [
+      L <= 1 ? "Rutina de cuerpo completo o torso/pierna: cada músculo se trabaja 2 veces por semana, que es lo que recomienda ACSM para empezar." : "Rutina dividida para meter más volumen semanal (unas 10 series por músculo).",
+      L === 0 ? "Empieza con 2 series de 12-15 para aprender la técnica sin dolor muscular fuerte. Así no abandona la primera semana." : "Repeticiones de " + (obj === "fuerza" ? "4-8 en los principales para fuerza" : "8-12, el rango más usado para ganar músculo y fuerza al empezar") + ".",
+      diasQ > nF ? "Pidió " + diasQ + " días, pero para su nivel conviene máximo " + nF + " de pesas; los demás son cardio para que recupere." : "Los días de pesas están separados para que el músculo descanse 48 horas."
+    ];
+    var semana1 = "Primera sesión: enséñale cada ejercicio con poco peso. Busca con él el peso con el que hace las repeticiones sintiendo que le quedan " + (L === 0 ? "3-4" : "2-3") + " más, y anótalo.";
+    var notas = { resumen: resumen, porque: porque, alertas: alertas, vigilar: vigilar, semana1: semana1, reevaluar: "Reevaluar en 4 semanas: peso, cintura, cómo se siente y si cumplió los días. Con eso se arma el siguiente plan.", ev: ev, imc: im };
+    return { plan: plan, notas: notas };
+  }
+
+  function texto(p, nombre) { // versión para WhatsApp
+    var NL = "\n", t = "🏋️ *Plan de entrenamiento Go Gym*" + (nombre ? " · " + nombre : "") + NL + p.objetivo + " · Nivel " + p.nivel + " · " + p.diasN + " días" + NL;
+    p.dias.forEach(function (d) {
+      t += NL + "*" + d.dia + " · " + d.titulo + "*" + NL;
+      if (d.ej) d.ej.forEach(function (e) { t += "• " + e.n + ": " + e.s + "×" + e.r + " (desc. " + e.d + ")" + NL; });
+      if (d.cardio) t += "• Cardio: " + d.cardio + NL;
+      if (d.txt) t += d.txt + NL;
+    });
+    t += NL + "Cómo progresar:" + NL + p.semanas.map(function (s) { return "• " + s[0] + ": " + s[1]; }).join(NL);
+    return t + NL + NL + "Go Gym & Fitness 💪";
+  }
+  return { generar: generar, texto: texto, nivel: nivel, imc: imc, OBJ: OBJ, EXP: EXP, NIV: NIV, LIB: LIB };
+})();
+
+// ===== PLANES: pantalla del equipo (Recepción / Dueño) y vista del socio =====
+var PQ = ["¿Algún médico le ha dicho que tiene una condición del corazón o presión alta?",
+  "¿Siente dolor en el pecho en reposo, en su día a día o al hacer actividad física?",
+  "¿Ha perdido el equilibrio por mareo o se ha desmayado en los últimos 12 meses?",
+  "¿Le han diagnosticado otra condición médica crónica?",
+  "¿Toma medicamentos para alguna condición crónica?",
+  "¿Tiene (o tuvo en los últimos 12 meses) un problema de huesos, articulaciones o músculos que pueda empeorar con el ejercicio?",
+  "¿Algún médico le ha dicho que solo debe hacer actividad física supervisada?"];
+var PL = { ev: null, res: null, para: null, actual: null };
+var GIC = { rodilla: "🦵", cadera: "🍑", empujeH: "💪", empujeV: "🙌", tironH: "🚣", tironV: "⬇️", biceps: "💪", triceps: "💪", cuad: "🦵", gluteo: "🍑", pierna: "🦶", aperturas: "🤲", core: "🧱" };
+function hoyIdx() { var d = new Date().getDay(); return d >= 1 && d <= 5 ? d - 1 : 0; }
+function vidU(q) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+function pDia(pre, i) { for (var k = 0; k < 5; k++) { var b = $(pre + "b" + k), d = $(pre + "d" + k); if (b) b.classList.toggle("on", k == i); if (d) d.style.display = k == i ? "" : "none"; } }
+function ejH(e, k) {
+  return "<div class=pe><div class=pen>" + (k + 1) + "</div><div style='flex:1;min-width:0'><b>" + esc(e.n) + "</b><div class=mu style='font-size:12px'>" + (GIC[e.g] || "🏋️") + " " + esc(e.eq) + "</div>" +
+    "<div class=pd><span>" + esc(e.s) + " series</span><span>" + esc(e.r) + (/seg/.test(e.r) ? "" : " reps") + "</span><span>⏱ " + esc(e.d) + "</span></div>" +
+    (e.rir ? "<div class=mu style='font-size:12px;margin-top:4px'>Esfuerzo: " + esc(e.rir) + "</div>" : "") +
+    "<details><summary>Cómo hacerlo</summary><p style='margin:6px 0'>" + esc(e.c) + "</p><a class='btn x sm' target=_blank href='" + esc(vidU(e.q)) + "'>▶ Ver videos</a></details></div></div>";
+}
+function planH(p, pre) {
+  var hi = hoyIdx(), h = "<div class='row pdays'>" + p.dias.map(function (d, i) {
+    var ic = d.tipo == "fuerza" ? "🏋️" : (d.tipo == "cardio" ? "🏃" : "😌");
+    return "<button id=" + pre + "b" + i + " class='btn x sm" + (i == hi ? " on" : "") + "' onclick=\"pDia('" + pre + "'," + i + ")\">" + ic + " " + d.dia.slice(0, 3) + "</button>";
+  }).join("") + "</div>";
+  p.dias.forEach(function (d, i) {
+    h += "<div id=" + pre + "d" + i + (i == hi ? "" : " style='display:none'") + "><div class=card><div class=mu>" + esc(d.dia) + (i == hi ? " · hoy" : "") + "</div><h2 style='margin:2px 0 6px'>" + esc(d.titulo) + "</h2>";
+    if (d.ej) h += "<p class=mu style='margin:0 0 6px'>Calienta 5-8 min antes de empezar. " + d.ej.length + " ejercicios.</p>" + d.ej.map(ejH).join("") + "<div class=pc>🏃 <b>Al final:</b> " + esc(d.cardio) + "</div>";
+    else h += "<p>" + esc(d.txt) + "</p>";
+    h += "</div></div>";
+  });
+  h += "<div class=card><b>Cómo vas a progresar (4 semanas)</b>" + p.semanas.map(function (s) { return "<div class=it style='cursor:default;align-items:flex-start'><span><b>" + esc(s[0]) + "</b><br><span class=mu>" + esc(s[1]) + "</span></span></div>"; }).join("") + "</div>";
+  h += "<div class=card><b>Reglas de oro</b><ul style='margin:8px 0 0;padding-left:18px'>" + p.reglas.map(function (r) { return "<li style='margin:4px 0'>" + esc(r) + "</li>"; }).join("") + "<li style='margin:4px 0'>" + esc(p.cardio) + "</li></ul></div>";
+  return h;
+}
+function notasH(n) {
+  var h = "<div class='card' style='border-color:var(--or)'><div class=mu>🔒 Solo lo ve el equipo</div><h2 style='margin:2px 0 6px'>Notas del entrenador</h2><p>" + esc(n.resumen) + "</p>";
+  if (n.alertas.length) h += n.alertas.map(function (a) { return "<div class=palert>⚠️ " + esc(a) + "</div>"; }).join("");
+  if (n.vigilar.length) h += "<b>Qué vigilar</b><ul style='margin:6px 0;padding-left:18px'>" + n.vigilar.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
+  h += "<b>Por qué este plan</b><ul style='margin:6px 0;padding-left:18px'>" + n.porque.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
+  h += "<b>Primera semana</b><p class=mu style='margin:4px 0'>" + esc(n.semana1) + "</p><b>Reevaluación</b><p class=mu style='margin:4px 0'>" + esc(n.reevaluar) + "</p></div>";
+  return h;
+}
+// ---------- Pantalla del equipo ----------
+function planDesdeFicha() { PL.para = F; PL.desde = 1; PL.res = null; PL.actual = null; ir("planes"); }
+function planSinSocio() { PL.para = null; PL.desde = 0; PL.res = null; PL.actual = null; cargarPlanes(); }
+function cargarPlanes() {
+  if (!PL.desde) PL.para = null; PL.desde = 0;
+  var s = $("s-planes"), m = PL.para;
+  var h = "<div class='card hero'><div class=mu>Planes de entrenamiento</div><h2 style='font-size:24px;margin:2px 0'>" + (m ? esc(m.nombre) : "Plan nuevo") + "</h2><div class=mu>" + (m ? esc(m.id) + " · el plan se guarda en su ficha y lo ve en su app <button class='btn x sm' style='margin-left:6px' onclick=planSinSocio()>Hacer uno sin socio</button>" : "Para guardarlo en la app de un socio, ábrelo desde su ficha (Buscar → 🏋️ Plan).") + "</div></div>";
+  if (m) h += "<div id=plAct>" + sk(1, 70) + "</div>";
+  h += "<div class=card><h2 style='margin-top:0'>1. Evaluación</h2><p class=mu>Pregúntale todo en persona. Toma 3 minutos.</p><div class=g2>" +
+    "<div><label class=mu>Nombre</label><input id=vN value='" + esc(m ? m.nombre : "") + "'></div>" +
+    "<div><label class=mu>Sexo</label><select id=vS><option value=F>Mujer</option><option value=M>Hombre</option></select></div>" +
+    "<div><label class=mu>Edad</label><input id=vE type=number inputmode=numeric value='" + esc(m && m.edad ? m.edad : "") + "'></div>" +
+    "<div><label class=mu>Peso (kg)</label><input id=vP type=number inputmode=decimal></div>" +
+    "<div><label class=mu>Estatura (cm)</label><input id=vT type=number inputmode=numeric></div>" +
+    "<div><label class=mu>Minutos por sesión</label><select id=vM><option value=45>45 min</option><option value=60 selected>60 min</option><option value=75>75+ min</option></select></div></div>" +
+    "<label class=mu>Objetivo</label><select id=vO><option value=salud>Salud y bienestar</option><option value=grasa>Bajar grasa</option><option value=musculo>Ganar músculo</option><option value=fuerza>Ganar fuerza</option><option value=tono>Tonificar</option></select>" +
+    "<label class=mu>¿Ha entrenado antes?</label><select id=vX>" + Object.keys(PX.EXP).map(function (k) { return "<option value=" + k + ">" + esc(PX.EXP[k]) + "</option>"; }).join("") + "</select>" +
+    "<label class=mu>Condición física hoy</label><select id=vC><option value=baja>Baja: se cansa subiendo escaleras o caminando 15 min</option><option value=media selected>Media: camina 30 min sin problema</option><option value=buena>Buena: hace deporte o ejercicio seguido</option></select>" +
+    "<label class=mu>Días que puede venir (lunes a viernes)</label><select id=vD><option>2</option><option selected>3</option><option>4</option><option>5</option></select>" +
+    "<label class=mu>Molestias o lesiones</label><div class=row style='margin:6px 0'>" + [["rodilla", "🦵 Rodilla"], ["espalda", "🔙 Espalda baja"], ["hombro", "💪 Hombro"]].map(function (x) { return "<label class=pchk><input type=checkbox id=vL_" + x[0] + "> " + x[1] + "</label>"; }).join("") + "</div>" +
+    "<details style='margin-top:10px'><summary><b>Cuestionario de salud (PAR-Q+)</b> · marca las que responda SÍ</summary>" + PQ.map(function (q, i) { return "<label class=pchk style='display:flex;margin:8px 0'><input type=checkbox id=vQ" + i + "> " + esc(q) + "</label>"; }).join("") + "<p class=mu>Si marca alguna, el plan sale suave y debe traer el visto bueno de su médico antes de subir la intensidad.</p></details>" +
+    "<button class='btn w' onclick=generarPlan()>Crear plan</button></div><div id=plOut></div>";
+  h += guiaH();
+  s.innerHTML = h;
+  if (m) {
+    var pr = m.progreso && m.progreso.length ? m.progreso[m.progreso.length - 1] : null;
+    if (pr) { $("vP").value = pr.peso || ""; if (pr.peso && pr.imc) $("vT").value = Math.round(Math.sqrt(Number(pr.peso) / Number(pr.imc)) * 100); }
+    var om = { "Bajar de peso": "grasa", "Bajar grasa": "grasa", "Ganar músculo": "musculo", "Ganar masa muscular": "musculo", "Fuerza": "fuerza", "Tonificar": "tono" };
+    if (om[m.objetivo]) $("vO").value = om[m.objetivo];
+    if (m.diasSemana) $("vD").value = String(Math.max(2, Math.min(5, m.diasSemana)));
+    run("verPlan", [PIN, m.id], function (r) { PL.actual = r; var b = $("plAct"); if (!b) return; b.innerHTML = r && r.plan ? "<div class=card><b>Plan actual</b><p class=mu>Hecho el " + esc(r.fecha) + " · " + esc(r.plan.objetivo) + " · nivel " + esc(r.plan.nivel) + "</p><button class='btn x sm' onclick=verActual()>Ver plan actual</button></div>" : "<div class=card><p class=mu style='margin:0'>Todavía no tiene plan. Hazle la evaluación abajo.</p></div>"; }, function () { var b = $("plAct"); if (b) b.innerHTML = ""; });
+  }
+}
+function verActual() { var r = PL.actual; if (!r) return; PL.res = { plan: r.plan, notas: r.notas || null }; mostrarPlan(true); }
+function leerEv() {
+  var lim = ["rodilla", "espalda", "hombro"].filter(function (k) { return $("vL_" + k).checked; }), parq = PQ.some(function (q, i) { return $("vQ" + i).checked; });
+  return { nombre: $("vN").value.trim(), sexo: $("vS").value, edad: Number($("vE").value) || "", peso: Number($("vP").value) || "", estatura: Number($("vT").value) || "", obj: $("vO").value, exp: $("vX").value, cond: $("vC").value, dias: Number($("vD").value), min: Number($("vM").value), lim: lim, parq: parq, parqSi: PQ.filter(function (q, i) { return $("vQ" + i).checked; }) };
+}
+function generarPlan() { PL.ev = leerEv(); PL.res = PX.generar(PL.ev); mostrarPlan(false); }
+function mostrarPlan(guardado) {
+  var r = PL.res, p = r.plan, n = r.notas, im = n && n.imc;
+  var h = "<div class=card><h2 style='margin-top:0'>2. " + (guardado ? "Plan guardado" : "Plan listo") + "</h2><div class=grid>" + kp("Nivel", esc(p.nivel)) + kp("Objetivo", "<span style='font-size:18px'>" + esc(p.objetivo) + "</span>") + kp("Semana", p.fuerzaN + " pesas" + (p.diasN > p.fuerzaN ? " + " + (p.diasN - p.fuerzaN) + " cardio" : "")) + (im ? kp("IMC", esc(im)) : "") + "</div>" +
+    "<div class=row style='margin-top:12px'>" + (PL.para && !guardado ? "<button class=btn id=btnPG onclick=guardarPlanUI()>💾 Guardar en su app</button>" : "") +
+    "<a class='btn g' target=_blank href='https://wa.me/?text=" + esc(encodeURIComponent(PX.texto(p, (n && n.ev && n.ev.nombre) || (PL.para && PL.para.nombre) || ""))) + "'>💬 Mandar por WhatsApp</a></div></div>";
+  if (n) h += notasH(n);
+  h += "<h2 style='margin:18px 0 4px'>Lo que verá en su app</h2>" + planH(p, "pS");
+  var o = $("plOut"); o.innerHTML = h; o.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function guardarPlanUI() {
+  if (!PL.para || !PL.res) return; busy("btnPG", 1, "Guardando…");
+  run("guardarPlan", [PIN, PL.para.id, PL.res.plan, PL.res.notas], function (t) { busy("btnPG", 0); var b = $("btnPG"); if (b) { b.textContent = "✔ Guardado"; b.disabled = true; } toast(t); }, function (e) { busy("btnPG", 0); toast(e.message); });
+}
+function guiaH() {
+  return "<div class=card><details><summary><b>📘 Guía rápida para el entrenador</b></summary>" +
+    "<p><b>Cómo leer el plan.</b> “3 × 10-12” son 3 series de 10 a 12 repeticiones. El descanso es entre series. “Podías hacer 2 a 3 más” significa que termina la serie sin llegar al límite: así aprende técnica y no se lesiona.</p>" +
+    "<p><b>Doble progresión.</b> Primero suma repeticiones con el mismo peso. Cuando hace el número alto en todas las series, sube el peso un poco (2 a 5 lb en mancuernas, 5 a 10 lb en barra) y vuelve al número bajo.</p>" +
+    "<p><b>Cuestionario de salud.</b> Si responde SÍ a alguna pregunta, plan suave y que traiga el visto bueno de su médico antes de subir la intensidad. Si alguien siente dolor en el pecho, mareo fuerte o le falta el aire de forma rara, se para el ejercicio de inmediato.</p>" +
+    "<p><b>La jaula multifunción.</b> Antes de usar la barra Smith, ajusta los topes de seguridad un poco por debajo del punto más bajo del movimiento. La barra se suelta y se engancha girando las muñecas. En las poleas, sube o baja el carro a la altura del ejercicio, pon el pin en el peso y revisa que el cable no esté torcido. Empieza siempre con poco peso.</p>" +
+    "<p><b>Cada 4 semanas.</b> Reevalúa (peso, cintura, cómo se siente) y crea un plan nuevo desde su ficha.</p></details></div>";
+}
+// ---------- Vista del socio (en su app, pestaña de entreno) ----------
+function planSocioH() {
+  var pl = M && M.plan;
+  if (!pl || !pl.plan) return "<div class=card><b>🏋️ Tu plan personalizado</b><p class=mu>Pide en recepción tu evaluación gratis y te armamos un plan según tu objetivo, tu nivel y los días que puedes venir. Aparecerá aquí.</p></div>";
+  var p = pl.plan;
+  return "<div class='card hero'><div class=mu>Tu plan · desde el " + esc(pl.fecha) + "</div><h2 style='font-size:24px;margin:2px 0'>" + esc(p.objetivo) + "</h2><div class=mu>Nivel " + esc(p.nivel) + " · " + p.fuerzaN + " días de pesas" + (p.diasN > p.fuerzaN ? " + " + (p.diasN - p.fuerzaN) + " de cardio" : "") + " · " + esc(p.min) + " min</div></div>" + planH(p, "pY");
+}
+
 init();
 if(CED&&M)cargarYo();
 </script>
