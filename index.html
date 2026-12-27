@@ -747,6 +747,7 @@ var PX = (function () {
     LB: { t: "Tren inferior B", s: [["cadera", "P"], ["rodilla", "P", 1], ["rodilla", "A", 4], ["gluteo", "A"], ["cuad", "A"], ["pierna", "A"], ["core", "A", 2]] },
     PU: { t: "Empuje: pecho, hombro y tríceps", s: [["empujeH", "P", 2], ["empujeV", "P"], ["empujeH", "A", 3], ["aperturas", "A"], ["empujeV", "A", 2], ["triceps", "A"], ["triceps", "A", 1]] },
     PL: { t: "Tirón: espalda y bíceps", s: [["tironV", "P"], ["tironH", "P", 2], ["tironH", "A", 1], ["tironV", "A", 2], ["biceps", "A"], ["biceps", "A", 2], ["core", "A", 2]] },
+    CC: { t: "Cardio + abdomen y glúteo", s: [["core", "A"], ["gluteo", "A", 1], ["core", "A", 1], ["pierna", "A"], ["core", "A", 2]] },
     LG: { t: "Piernas y glúteos", s: [["rodilla", "P"], ["cadera", "P", 3], ["rodilla", "A", 4], ["cuad", "A"], ["gluteo", "A"], ["pierna", "A"], ["core", "A"]] }
   };
   var SEM = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
@@ -824,7 +825,7 @@ var PX = (function () {
   }
   function generar(ev) {
     var L = nivel(ev), obj = ev.obj || "salud", diasQ = Math.max(2, Math.min(5, Number(ev.dias) || 3));
-    var maxF = L === 0 ? 3 : (L === 1 ? 4 : 5), nF = Math.min(diasQ, maxF), mins = Number(ev.min) || 60;
+    var maxF = L === 0 ? 3 : 5, nF = Math.min(diasQ, maxF), mins = Number(ev.min) || 60;
     var nEj = mins <= 45 ? 5 : (mins <= 60 ? 6 : 8); if (L === 0) nEj = Math.min(nEj, 6);
     var split;
     if (nF === 2) split = ["FA", "FB"];
@@ -838,18 +839,18 @@ var PX = (function () {
     var dias = [], calF = CAL[nF] || CAL[3], cardioQ = diasQ - nF, fIdx = 0;
     for (var di = 0; di < 5; di++) {
       var ent = { dia: SEM[di] };
-      var pos = calF.indexOf(di) >= 0 ? 0 : (cardioQ > 0 ? (cardioQ--, nF) : -1);
-      if (pos < 0) { ent.tipo = "descanso"; ent.titulo = "Descanso activo"; ent.txt = "Camina 30 minutos o ven a la clase de Zumba/Yoga. Estira y duerme bien: el músculo crece descansando."; dias.push(ent); continue; }
-      if (pos >= nF) { ent.tipo = "cardio"; ent.titulo = "Cardio y movilidad"; ent.txt = "30-40 min de " + cardioMaq + " a ritmo moderado + 10 min de estiramientos. También vale la clase de Zumba."; dias.push(ent); continue; }
-      var tpl = DIAS[split[fIdx++]], usados = {}, ej = [];
-      ent.tipo = "fuerza"; ent.titulo = tpl.t;
+      var esF = calF.indexOf(di) >= 0, extra = !esF && cardioQ <= 0;
+      if (!esF && cardioQ > 0) cardioQ--;
+      var tpl = esF ? DIAS[split[fIdx++]] : DIAS.CC, usados = {}, ej = [];
+      ent.tipo = esF ? "fuerza" : "cardio"; ent.titulo = esF ? tpl.t : (extra ? "Día extra: cardio + abdomen" : "Cardio + abdomen y glúteo");
+      if (!esF) ent.txt = "Empieza con 25-35 min de " + cardioMaq + " (mira tu cardio abajo) y luego haz estos ejercicios. Así entrenas todos los días sin cargar los mismos músculos." + (extra ? " Si vienes este día, haz esto." : "");
       for (var si = 0; si < tpl.s.length && ej.length < nEj; si++) {
         var sl = tpl.s[si], x = elegir(sl[0], ev, L, sl[2] || 0, usados, sl[1]);
         if (!x) continue; usados[x.n] = 1;
         var ds = dosis(L, obj, x.iso ? "A" : sl[1], sl[0]);
         ej.push({ n: x.n, eq: x.eq, g: sl[0], s: ds.s, r: ds.r, d: ds.d, rir: ds.rir, c: x.c, q: x.q });
       }
-      ent.ej = ej; ent.cardio = cardioPost;
+      ent.ej = ej; if (esF) ent.cardio = cardioPost;
       dias.push(ent);
     }
     var semanas = L === 0 ? [
@@ -893,11 +894,11 @@ var PX = (function () {
     if (lim.indexOf("hombro") >= 0) vigilar.push("Hombro: sin press por encima de la cabeza ni dominadas. Codos a 45° en los press. Si molesta, baja el peso o el rango.");
     var expTx = EXP[ev.exp] || "";
     var resumen = (ev.nombre ? ev.nombre + ": " : "") + expTx + ", condición física " + (ev.cond || "media") + ". Nivel asignado: " + NIV[L] + ". Objetivo: " + OBJ[obj] + ". " +
-      nF + " días de pesas" + (diasQ > nF ? " + " + (diasQ - nF) + " de cardio" : "") + " por semana, sesiones de " + mins + " min.";
+      nF + " días de pesas" + (5 > nF ? " + " + (5 - nF) + " de cardio y abdomen" : "") + " (lunes a viernes), sesiones de " + mins + " min.";
     var porque = [
       L <= 1 ? "Rutina de cuerpo completo o torso/pierna: cada músculo se trabaja 2 veces por semana, que es lo que recomienda ACSM para empezar." : "Rutina dividida para meter más volumen semanal (unas 10 series por músculo).",
       L === 0 ? "Empieza con 3 series de 12-15 con peso cómodo para aprender la técnica sin dolor muscular fuerte. Así no abandona la primera semana." : "Repeticiones de " + (obj === "fuerza" ? "4-8 en los principales para fuerza" : "8-12, el rango más usado para ganar músculo y fuerza al empezar") + ".",
-      diasQ > nF ? "Pidió " + diasQ + " días, pero para su nivel conviene máximo " + nF + " de pesas; los demás son cardio para que recupere." : "Los días de pesas están separados para que el músculo descanse 48 horas."
+      nF < 5 ? "Tiene entreno los 5 días: " + nF + " de pesas y " + (5 - nF) + " de cardio + abdomen y glúteo, para que venga todos los días sin sobrecargar los mismos músculos." : "5 días de pesas con rutina dividida: cada grupo muscular descansa al menos 48 horas antes de repetirse."
     ];
     var semana1 = "Primera sesión: enséñale cada ejercicio con poco peso. Busca con él el peso con el que hace las repeticiones sintiendo que le quedan " + (L === 0 ? "3-4" : "2-3") + " más, y anótalo.";
     var notas = { resumen: resumen, porque: porque, alertas: alertas, vigilar: vigilar, semana1: semana1, reevaluar: "Reevaluar en 4 semanas: peso, cintura, cómo se siente y si cumplió los días. Con eso se arma el siguiente plan.", ev: ev, imc: im };
@@ -963,7 +964,8 @@ function planH(p, pre) {
   }).join("") + "</div>";
   p.dias.forEach(function (d, i) {
     h += "<div id=" + pre + "d" + i + (i == hi ? "" : " style='display:none'") + "><div class=card><div class=mu>" + esc(d.dia) + (i == hi ? " · hoy" : "") + "</div><h2 style='margin:2px 0 6px'>" + esc(d.titulo) + "</h2>";
-    if (d.ej) h += "<p class=mu style='margin:0 0 6px'>Calienta 5-8 min antes de empezar. " + d.ej.length + " ejercicios.</p>" + d.ej.map(ejH).join("") + (p.rx ? cardioH(p.rx, p.rx.post, "Al final") : "<div class=pc>🏃 <b>Al final:</b> " + esc(d.cardio) + "</div>");
+    if (d.ej && d.tipo == "cardio") h += "<p>" + esc(d.txt) + "</p>" + (p.rx ? cardioH(p.rx, p.rx.dia, "Primero: cardio") : "") + "<p class=mu style='margin:10px 0 6px'><b>Después:</b> " + d.ej.length + " ejercicios de abdomen y glúteo.</p>" + d.ej.map(ejH).join("");
+    else if (d.ej) h += "<p class=mu style='margin:0 0 6px'>Calienta 5-8 min antes de empezar. " + d.ej.length + " ejercicios.</p>" + d.ej.map(ejH).join("") + (p.rx ? cardioH(p.rx, p.rx.post, "Al final") : "<div class=pc>🏃 <b>Al final:</b> " + esc(d.cardio) + "</div>");
     else h += "<p>" + esc(d.txt) + "</p>" + (d.tipo == "cardio" && p.rx ? cardioH(p.rx, p.rx.dia, "Cardio del día") : "");
     h += "</div></div>";
   });
@@ -997,7 +999,7 @@ function cargarPlanes() {
     "<label class=mu>Objetivo</label><select id=vO><option value=salud>Salud y bienestar</option><option value=grasa>Bajar grasa</option><option value=musculo>Ganar músculo</option><option value=fuerza>Ganar fuerza</option><option value=tono>Tonificar</option></select>" +
     "<label class=mu>¿Ha entrenado antes?</label><select id=vX>" + Object.keys(PX.EXP).map(function (k) { return "<option value=" + k + ">" + esc(PX.EXP[k]) + "</option>"; }).join("") + "</select>" +
     "<label class=mu>Condición física hoy</label><select id=vC><option value=baja>Baja: se cansa subiendo escaleras o caminando 15 min</option><option value=media selected>Media: camina 30 min sin problema</option><option value=buena>Buena: hace deporte o ejercicio seguido</option></select>" +
-    "<label class=mu>Días que puede venir (lunes a viernes)</label><select id=vD><option>2</option><option selected>3</option><option>4</option><option>5</option></select>" +
+    "<label class=mu>Días que puede venir (lunes a viernes)</label><select id=vD><option>2</option><option>3</option><option>4</option><option selected>5</option></select>" +
     "<label class=mu>Molestias o lesiones</label><div class=row style='margin:6px 0'>" + [["rodilla", "🦵 Rodilla"], ["espalda", "🔙 Espalda baja"], ["hombro", "💪 Hombro"]].map(function (x) { return "<label class=pchk><input type=checkbox id=vL_" + x[0] + "> " + x[1] + "</label>"; }).join("") + "</div>" +
     "<details style='margin-top:10px'><summary><b>Cuestionario de salud (PAR-Q+)</b> · marca las que responda SÍ</summary>" + PQ.map(function (q, i) { return "<label class=pchk style='display:flex;margin:8px 0'><input type=checkbox id=vQ" + i + "> " + esc(q) + "</label>"; }).join("") + "<p class=mu>Si marca alguna, el plan sale suave y debe traer el visto bueno de su médico antes de subir la intensidad.</p></details>" +
     "<button class='btn w' onclick=generarPlan()>Crear plan</button><button class='btn x w' onclick=verBienvenida()>👋 Rutina de bienvenida para nuevos</button></div><div id=plOut></div>";
@@ -1021,7 +1023,7 @@ function leerEv() {
 function generarPlan() { PL.ev = leerEv(); PL.res = PX.generar(PL.ev); mostrarPlan(false); }
 function mostrarPlan(guardado) {
   var r = PL.res, p = r.plan, n = r.notas, im = n && n.imc;
-  var h = "<div class=card><h2 style='margin-top:0'>2. " + (guardado ? "Plan guardado" : "Plan listo") + "</h2><div class=grid>" + kp("Nivel", esc(p.nivel)) + kp("Objetivo", "<span style='font-size:18px'>" + esc(p.objetivo) + "</span>") + kp("Semana", p.fuerzaN + " pesas" + (p.diasN > p.fuerzaN ? " + " + (p.diasN - p.fuerzaN) + " cardio" : "")) + (im ? kp("IMC", esc(im)) : "") + "</div>" +
+  var h = "<div class=card><h2 style='margin-top:0'>2. " + (guardado ? "Plan guardado" : "Plan listo") + "</h2><div class=grid>" + kp("Nivel", esc(p.nivel)) + kp("Objetivo", "<span style='font-size:18px'>" + esc(p.objetivo) + "</span>") + kp("Semana", p.fuerzaN + " pesas" + (p.fuerzaN < 5 ? " + " + (5 - p.fuerzaN) + " cardio" : "")) + (im ? kp("IMC", esc(im)) : "") + "</div>" +
     "<div class=row style='margin-top:12px'>" + (PL.para && !guardado ? "<button class=btn id=btnPG onclick=guardarPlanUI()>💾 Guardar en su app</button>" : "") +
     "<a class='btn g' target=_blank href='https://wa.me/?text=" + esc(encodeURIComponent(PX.texto(p, (n && n.ev && n.ev.nombre) || (PL.para && PL.para.nombre) || ""))) + "'>💬 Mandar por WhatsApp</a></div></div>";
   if (n) h += notasH(n);
@@ -1051,7 +1053,7 @@ function planSocioH() {
       "<div class=card><b>🏋️ Tu plan personalizado</b><p class=mu>Pide en recepción tu evaluación gratis y te armamos un plan según tu objetivo, tu nivel y los días que puedes venir. Aparecerá aquí.</p></div>";
   }
   var p = pl.plan;
-  return "<div class='card hero'><div class=mu>Tu plan · desde el " + esc(pl.fecha) + "</div><h2 style='font-size:24px;margin:2px 0'>" + esc(p.objetivo) + "</h2><div class=mu>Nivel " + esc(p.nivel) + " · " + p.fuerzaN + " días de pesas" + (p.diasN > p.fuerzaN ? " + " + (p.diasN - p.fuerzaN) + " de cardio" : "") + " · " + esc(p.min) + " min</div></div>" + planH(p, "pY");
+  return "<div class='card hero'><div class=mu>Tu plan · desde el " + esc(pl.fecha) + "</div><h2 style='font-size:24px;margin:2px 0'>" + esc(p.objetivo) + "</h2><div class=mu>Nivel " + esc(p.nivel) + " · " + p.fuerzaN + " días de pesas" + (p.fuerzaN < 5 ? " + " + (5 - p.fuerzaN) + " de cardio y abdomen" : "") + " · " + esc(p.min) + " min</div></div>" + planH(p, "pY");
 }
 
 init();
