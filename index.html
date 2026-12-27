@@ -142,6 +142,7 @@ body.kio{overflow:hidden;background:var(--bk)}
 .pc{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(63,185,107,.1);border:1px solid rgba(63,185,107,.3);font-size:14px}.pc table td,.pc table th{padding:4px 6px;font-size:13px}
 .palert{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.4);font-size:14px}
 .pchk{display:inline-flex;gap:8px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:14px;cursor:pointer}.pchk input{width:auto;min-height:0;margin:2px 0 0}
+.pp{margin-top:8px;font-size:14px}.pp ol{margin:4px 0 6px;padding-left:18px}.pp li{margin:3px 0}.px{font-size:13px;color:#f3a2a4;margin:4px 0 8px}
 .pdays{position:sticky;top:0;z-index:3;background:var(--bk);padding:8px 0;margin-top:8px;flex-wrap:nowrap;overflow-x:auto}.pdays .btn{flex:0 0 auto}
 </style>
 </head>
@@ -515,7 +516,7 @@ var AV = (function () {
     boxsq: { pr: [["box", 52, 112, 40], ["goblet"]], a: P({ w1: [114, 84], w2: [112, 84], eb: -1, f1: [110, 150], f2: [92, 150] }), b: P({ h: [80, 104], t: 24, w1: [112, 102], w2: [110, 102], eb: -1, f1: [110, 150], f2: [92, 150] }) },
     bulg: { pr: [["box", 40, 118, 30], ["db"]], a: P({ h: [96, 66], f1: [120, 150], f2: [52, 118], kb2: -1, ft2: -8, w1: [98, 114], w2: [94, 114] }), b: P({ h: [88, 100], t: 8, f1: [120, 150], f2: [52, 118], kb2: -1, ft2: -8, w1: [92, 146], w2: [88, 146] }) },
     lunge: { pr: [["db"]], a: P({ f1: [104, 150], f2: [98, 150], w1: [100, 112], w2: [97, 112] }), b: P({ h: [92, 100], t: 4, f1: [112, 150], f2: [52, 150], ft2: -4, w1: [94, 146], w2: [90, 146] }) },
-    hipthrust: { pr: [["bench", 22, 106, 44], ["pad", 104, 100]], a: P({ h: [92, 128], t: -70, f1: [128, 150], f2: [124, 150], w1: [60, 112], w2: [58, 112], hn: 50 }), b: P({ h: [98, 100], t: -82, f1: [128, 150], f2: [124, 150], w1: [62, 102], w2: [60, 102], hn: 70 }), padH: 1 },
+    hipthrust: { pr: [["bench", 18, 106, 48], ["pad", 104, 104]], a: P({ h: [88, 132], t: -62, f1: [128, 150], f2: [124, 150], w1: [96, 124], w2: [94, 124], eb: 1 }), b: P({ h: [100, 104], t: -90, f1: [128, 150], f2: [124, 150], w1: [100, 98], w2: [98, 98], eb: 1 }) },
     bridge: { pr: [["mat", 30, 140]], a: P({ h: [92, 140], t: -86, f1: [124, 150], f2: [120, 150], w1: [70, 146], w2: [68, 146], hn: 86 }), b: P({ h: [96, 116], t: -66, f1: [124, 150], f2: [120, 150], w1: [70, 146], w2: [68, 146], hn: 66 }) },
     rdl: { pr: [["db"]], a: P({ w1: [100, 112], w2: [97, 112] }), b: P({ h: [86, 70], t: 72, f1: [102, 150], f2: [98, 150], w1: [118, 132], w2: [115, 132] }) },
     rdlbar: { pr: [["bar"]], a: P({ w1: [100, 112], w2: [100, 112] }), b: P({ h: [86, 70], t: 72, f1: [102, 150], f2: [98, 150], w1: [116, 134], w2: [116, 134] }) },
@@ -523,11 +524,11 @@ var AV = (function () {
     bench: { pr: [BENCH, ["db"]], a: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [64, 41], w2: [60, 41], eb: 1 }), b: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [72, 84], w2: [56, 84], eb: 1 }) },
     benchbar: { pr: [BENCH, ["rack", 50], ["bar"]], a: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [64, 41], w2: [64, 41], eb: 1 }), b: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [74, 82], w2: [74, 82], eb: 1 }) },
     incline: { pr: [["incl", 50, 66, 118, 112], ["db"]], a: P({ h: [112, 104], t: -55, f1: [148, 150], f2: [144, 150], w1: [104, 22], w2: [100, 22], eb: 1 }), b: P({ h: [112, 104], t: -55, f1: [148, 150], f2: [144, 150], w1: [94, 62], w2: [84, 62], eb: 1 }) },
-    pushup: { pr: [["bench", 118, 106, 50]], a: P({ h: [76, 106], t: 56, f1: [36, 150], f2: [34, 150], kb: 1, w1: [130, 106], w2: [128, 106], eb: 1, ft: -8, ft2: -8 }), b: P({ h: [82, 118], t: 66, f1: [36, 150], f2: [34, 150], kb: 1, w1: [130, 106], w2: [128, 106], eb: -1, ft: -8, ft2: -8 }) },
+    pushup: { pr: [["bench", 118, 106, 50]], a: P({ h: [74, 104], t: 58, f1: [20, 150], f2: [18, 150], kb: 1, kb2: 1, w1: [130, 106], w2: [128, 106], eb: 1, ft: -8, ft2: -8 }), b: P({ h: [80, 113], t: 64, f1: [20, 150], f2: [18, 150], kb: 1, kb2: 1, w1: [130, 106], w2: [128, 106], eb: -1, ft: -8, ft2: -8 }) },
     ohp: { pr: [["seat", 84, 108, 36], ["back", 88, 108, 82, 50], ["db"]], a: P({ h: [100, 104], t: -4, f1: [132, 150], f2: [128, 150], w1: [104, 66], w2: [100, 66], eb: -1 }), b: P({ h: [100, 104], t: -4, f1: [132, 150], f2: [128, 150], w1: [100, 22], w2: [96, 22], eb: -1 }) },
     ohpsmith: { pr: [["seat", 84, 108, 36], ["rack", 112], ["bar"]], a: P({ h: [100, 104], t: -2, f1: [132, 150], f2: [128, 150], w1: [110, 58], w2: [110, 58], eb: -1 }), b: P({ h: [100, 104], t: -2, f1: [132, 150], f2: [128, 150], w1: [108, 20], w2: [108, 20], eb: -1 }) },
     lateral: { pr: [["db"]], a: P({ w1: [104, 110], w2: [96, 110], eb: 1 }), b: P({ w1: [156, 54], w2: [44, 54], eb: 1, eb2: -1 }) },
-    row1: { pr: [["bench", 92, 106, 70], ["db1"]], a: P({ h: [84, 70], t: 82, f1: [80, 150], f2: [100, 108], kb2: 1, w1: [92, 140], w2: [130, 106] }), b: P({ h: [84, 70], t: 82, f1: [80, 150], f2: [100, 108], kb2: 1, w1: [96, 98], w2: [130, 106], eb: -1 }) },
+    row1: { pr: [["bench", 36, 106, 118], ["db1"]], a: P({ h: [86, 68], t: 82, f1: [64, 150], f2: [46, 104], kb2: 1, ft2: -6, w1: [128, 140], w2: [134, 104], eb: 1, eb2: 1 }), b: P({ h: [86, 68], t: 82, f1: [64, 150], f2: [46, 104], kb2: 1, ft2: -6, w1: [112, 96], w2: [134, 104], eb: -1, eb2: 1 }) },
     rowcable: { pr: [["seat", 70, 112, 44], ["cable", 176, 112]], a: P({ h: [86, 108], t: 6, f1: [150, 120], f2: [146, 120], w1: [148, 100], w2: [146, 100] }), b: P({ h: [86, 108], t: -8, f1: [150, 120], f2: [146, 120], w1: [104, 92], w2: [102, 92], eb: -1 }) },
     tbar: { pr: [["tbar", 30, 148]], a: P({ h: [84, 72], t: 62, f1: [106, 150], f2: [102, 150], w1: [118, 132], w2: [118, 132] }), b: P({ h: [84, 72], t: 62, f1: [106, 150], f2: [102, 150], w1: [112, 98], w2: [112, 98], eb: -1 }) },
     rowchest: { pr: [["incl", 70, 120, 140, 72], ["db"]], a: P({ h: [80, 112], t: 52, f1: [56, 150], f2: [52, 150], kb: 1, w1: [124, 146], w2: [120, 146] }), b: P({ h: [80, 112], t: 52, f1: [56, 150], f2: [52, 150], kb: 1, w1: [100, 118], w2: [96, 118], eb: -1 }) },
@@ -540,12 +541,12 @@ var AV = (function () {
     french: { pr: [BENCH, ["db"]], a: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [64, 46], w2: [60, 46], eb: 1 }), b: P({ h: [112, 102], t: -90, f1: [146, 150], f2: [142, 150], w1: [46, 70], w2: [42, 70], eb: 1 }) },
     legext: { pr: [["seat", 68, 106, 52], ["back", 72, 106, 66, 54], ["shin"]], a: P({ h: [90, 102], t: -6, f1: [124, 146], f2: [120, 146], kb: -1, w1: [100, 108], w2: [98, 108] }), b: P({ h: [90, 102], t: -6, f1: [172, 104], f2: [168, 104], kb: -1, w1: [100, 108], w2: [98, 108] }) },
     kickback: { pr: [["cableF", 176, 146]], a: P({ h: [96, 66], t: 16, f1: [104, 150], f2: [98, 150], w1: [120, 106], w2: [118, 106] }), b: P({ h: [96, 66], t: 24, f1: [44, 126], f2: [98, 150], kb: 1, ft: -10, w1: [122, 104], w2: [120, 104] }) },
-    calf: { pr: [["db"]], a: P({ f1: [102, 150], f2: [98, 150] }), b: P({ h: [100, 54], f1: [104, 140], f2: [100, 140], w1: [100, 102], w2: [97, 102], ft: 6, ft2: 6 }) },
+    calf: { pr: [["db"]], a: P({ f1: [102, 150], f2: [98, 150] }), b: P({ h: [100, 50], f1: [104, 137], f2: [100, 137], w1: [101, 64], w2: [98, 64], ft: 7, ft2: 7 }) },
     fly: { pr: [["cable", 176, 20]], a: P({ h: [96, 64], t: 14, f1: [112, 150], f2: [86, 150], w1: [150, 44], w2: [148, 44] }), b: P({ h: [96, 64], t: 14, f1: [112, 150], f2: [86, 150], w1: [128, 104], w2: [126, 104] }) },
-    plank: { pr: [["mat", 20, 160]], a: P({ h: [92, 128], t: 82, f1: [40, 146], f2: [38, 146], kb: 1, w1: [160, 146], w2: [158, 146], eb: 1, ft: -8, ft2: -8 }), b: P({ h: [92, 126], t: 82, f1: [40, 146], f2: [38, 146], kb: 1, w1: [160, 146], w2: [158, 146], eb: 1, ft: -8, ft2: -8 }) },
+    plank: { pr: [["mat", 0, 200]], a: P({ h: [94, 129], t: 81, f1: [10, 146], f2: [8, 146], kb: 1, kb2: 1, w1: [166, 146], w2: [164, 146], eb: -1, ft: -8, ft2: -8 }), b: P({ h: [94, 127], t: 81, f1: [10, 146], f2: [8, 146], kb: 1, kb2: 1, w1: [166, 146], w2: [164, 146], eb: -1, ft: -8, ft2: -8 }) },
     deadbug: { pr: [["mat", 20, 160]], a: P({ h: [110, 140], t: -90, f1: [138, 104], f2: [136, 104], kb: -1, w1: [62, 86], w2: [60, 86], eb: 1, ft: 0, ft2: 0 }), b: P({ h: [110, 140], t: -90, f1: [170, 128], f2: [136, 104], kb: -1, w1: [34, 112], w2: [60, 86], eb: 1, ft: 4, ft2: 0 }) },
     pallof: { pr: [["cable", 20, 90]], a: P({ f1: [112, 150], f2: [88, 150], w1: [104, 90], w2: [102, 90], eb: -1 }), b: P({ f1: [112, 150], f2: [88, 150], w1: [150, 88], w2: [148, 88], eb: -1 }) },
-    sideplank: { pr: [["mat", 20, 160]], a: P({ h: [96, 118], t: 70, f1: [40, 146], f2: [42, 140], kb: 1, w1: [132, 146], w2: [112, 112], eb: 1, ft: -8, ft2: -8 }), b: P({ h: [96, 112], t: 68, f1: [40, 146], f2: [42, 140], kb: 1, w1: [132, 146], w2: [112, 104], eb: 1, ft: -8, ft2: -8 }) }
+    sideplank: { pr: [["mat", 0, 200]], a: P({ h: [92, 132], t: 76, f1: [10, 146], f2: [12, 140], kb: 1, kb2: 1, w1: [164, 146], w2: [120, 110], eb: -1, ft: -8, ft2: -8 }), b: P({ h: [92, 122], t: 74, f1: [10, 146], f2: [12, 140], kb: 1, kb2: 1, w1: [164, 146], w2: [120, 100], eb: -1, ft: -8, ft2: -8 }) },
   };
   var MAP = {
     "Sentadilla goblet con mancuerna": "goblet", "Sentadilla en Smith (jaula)": "sqbar", "Sentadilla libre con barra (rack)": "sqbar",
@@ -588,6 +589,50 @@ var AV = (function () {
   function svg(nombre, cls) { var id = MAP[nombre]; return id ? "<svg class='" + (cls || "av") + "' viewBox='0 -24 200 178' data-av='" + id + "' role='img' aria-label='" + nombre.replace(/'/g, "") + "'></svg>" : ""; }
   return { svg: svg, montar: montar, frame: frame, MAP: MAP, A: A };
 })();
+
+// ===== GO GYM · CÓMO SE HACE CADA EJERCICIO (pasos + error común) =====
+var PASOS = {
+  "Sentadilla goblet con mancuerna": { p: ["Agarra una mancuerna por un extremo y pégala al pecho, codos hacia abajo.", "Pies al ancho de hombros, puntas un poco hacia afuera.", "Baja llevando la cadera atrás y abajo, como si te sentaras, hasta que los muslos queden paralelos al piso.", "Sube empujando el piso con todo el pie, pecho siempre arriba."], x: "Levantar los talones o dejar que las rodillas se vayan hacia adentro." },
+  "Sentadilla en Smith (jaula)": { p: ["Pon los topes de seguridad un poco por debajo de donde bajarás.", "Barra sobre los trapecios (no en el cuello), pies un paso por delante de la barra.", "Gira las muñecas para soltar la barra y baja hasta muslos paralelos.", "Sube empujando con todo el pie y al terminar gira las muñecas para enganchar."], x: "Pies justo debajo de la barra: carga las rodillas. Van un poco adelante." },
+  "Sentadilla libre con barra (rack)": { p: ["Ajusta los soportes a la altura del pecho y los topes de seguridad abajo.", "Barra en la espalda alta, agarre firme, saca la barra y da 2 pasos atrás.", "Respira, aprieta el abdomen y baja con cadera y rodillas a la vez hasta paralelo.", "Sube sin redondear la espalda y sin que las rodillas se cierren."], x: "Redondear la espalda abajo. Si pasa, baja menos peso o menos profundo." },
+  "Sentadilla a banco con mancuerna": { p: ["Párate delante de un banco, mancuerna pegada al pecho.", "Baja lento hasta tocar el banco con los glúteos, sin dejarte caer.", "Sin descansar, levántate empujando con los talones."], x: "Dejarse caer en el banco y rebotar." },
+  "Sentadilla búlgara con mancuernas": { p: ["De espaldas al banco, apoya el empeine del pie de atrás en el banco.", "El pie de adelante va lejos, como un paso largo. Mancuernas a los lados.", "Baja recto hasta que la rodilla de atrás casi toque el piso.", "Sube empujando con el talón de adelante. Haz todas con una pierna y cambia."], x: "Pie de adelante muy cerca del banco: la rodilla se va muy adelante y duele." },
+  "Zancada atrás con mancuernas": { p: ["De pie, mancuernas a los lados.", "Da un paso largo hacia atrás y baja hasta que ambas rodillas formen ángulos rectos.", "Vuelve empujando con el talón de adelante. Alterna piernas."], x: "Inclinarse hacia adelante. El tronco va recto." },
+  "Hip thrust en máquina": { p: ["Siéntate con la parte alta de la espalda apoyada en el respaldo y la almohadilla sobre la cadera.", "Pies firmes en la plataforma, al ancho de cadera, rodillas dobladas.", "Sube la cadera apretando glúteos hasta que el cuerpo quede recto de hombros a rodillas. Aguanta 1 segundo.", "Baja controlado sin tocar abajo del todo."], x: "Arquear la espalda baja arriba. Arriba la barbilla mira al pecho y el abdomen está apretado." },
+  "Hip thrust en máquina (bombeo)": { p: ["Misma posición del hip thrust.", "Sube y aprieta los glúteos 2 segundos arriba.", "Baja solo hasta la mitad y vuelve a subir: repeticiones cortas y controladas."], x: "Usar impulso. Aquí manda el apretón arriba." },
+  "Puente de glúteo en el piso": { p: ["Acuéstate boca arriba, rodillas dobladas, pies cerca de los glúteos.", "Brazos a los lados, palmas al piso.", "Sube la cadera apretando glúteos hasta formar una línea recta. Aguanta 2 segundos y baja lento."], x: "Empujar con la espalda baja en vez de con los glúteos." },
+  "Peso muerto rumano con mancuernas": { p: ["De pie, mancuernas delante de los muslos, rodillas un poco dobladas.", "Lleva la cadera hacia atrás (como cerrando una puerta con los glúteos), espalda recta.", "Baja las mancuernas pegadas a las piernas hasta media pierna o hasta sentir el estiramiento atrás.", "Sube empujando la cadera hacia adelante y aprieta los glúteos."], x: "Doblar mucho las rodillas o redondear la espalda." },
+  "Peso muerto rumano con barra": { p: ["Barra en las manos al ancho de hombros, rodillas un poco dobladas.", "Lleva la cadera atrás con la espalda recta; la barra roza los muslos.", "Baja hasta debajo de las rodillas o hasta sentir los isquios.", "Sube empujando la cadera adelante."], x: "Alejar la barra del cuerpo: carga la espalda baja." },
+  "Pull-through en polea baja (jaula)": { p: ["Polea del cruce abajo con cuerda. Párate de espaldas, cuerda entre las piernas.", "Da 2 pasos al frente, rodillas un poco dobladas.", "Lleva la cadera atrás dejando que la cuerda pase entre las piernas.", "Sube empujando la cadera al frente y aprieta glúteos."], x: "Jalar con los brazos. Los brazos solo sostienen." },
+  "Press con mancuernas en banco plano": { p: ["Siéntate con las mancuernas en los muslos y acuéstate llevándolas al pecho.", "Pies firmes en el piso, escápulas juntas y apoyadas en el banco.", "Empuja hacia arriba hasta casi estirar los brazos.", "Baja lento hasta que las mancuernas queden a los lados del pecho, codos a 45°."], x: "Codos abiertos a 90°: molesta el hombro. Van un poco pegados al cuerpo." },
+  "Press de banca en Smith (jaula)": { p: ["Banco debajo de la barra, que quede a la altura del pecho medio. Topes de seguridad puestos.", "Agarre un poco más ancho que los hombros, gira las muñecas para soltar.", "Baja controlado hasta rozar el pecho.", "Empuja hasta casi estirar y engancha girando las muñecas al terminar."], x: "Rebotar la barra en el pecho." },
+  "Press de banca con barra (rack)": { p: ["Acostado, ojos debajo de la barra, pies firmes.", "Agarre un poco más ancho que los hombros, saca la barra con ayuda si es pesada.", "Baja la barra al pecho medio con los codos a 45°.", "Empuja hacia arriba sin despegar glúteos ni espalda."], x: "Entrenar pesado sin topes de seguridad ni compañero." },
+  "Press inclinado con mancuernas": { p: ["Banco a 30° (2 o 3 agujeros).", "Mancuernas a la altura del pecho alto, palmas al frente.", "Empuja arriba juntándolas sin chocarlas.", "Baja lento hasta sentir el estiramiento en el pecho."], x: "Banco muy inclinado: se vuelve ejercicio de hombro." },
+  "Flexiones con manos en el banco": { p: ["Manos en el borde del banco, un poco más anchas que los hombros.", "Pies atrás, cuerpo recto como una tabla, abdomen apretado.", "Baja el pecho hasta casi tocar el banco.", "Empuja y vuelve arriba sin que la cadera se caiga."], x: "Dejar caer la cadera o subirla en pico." },
+  "Press de hombro con mancuernas sentado": { p: ["Banco con respaldo vertical. Siéntate con la espalda apoyada.", "Mancuernas a la altura de las orejas, palmas al frente.", "Empuja hacia arriba hasta casi estirar los brazos.", "Baja lento a la altura de las orejas."], x: "Arquear la espalda para empujar. Baja el peso." },
+  "Press militar en Smith (jaula)": { p: ["Banco vertical debajo de la barra, barra a la altura de la barbilla.", "Agarre al ancho de hombros, gira para soltar.", "Empuja hasta estirar los brazos sin bloquear los codos.", "Baja hasta la barbilla y repite."], x: "Bajar la barra detrás de la nuca." },
+  "Elevaciones laterales con mancuernas": { p: ["De pie, mancuernas a los lados, codos un poco doblados.", "Sube los brazos hacia los lados hasta la altura de los hombros.", "Baja lento contando 2 segundos."], x: "Usar mucho peso y balancear el cuerpo. Aquí poco peso, bien hecho." },
+  "Remo con mancuerna a una mano en banco": { p: ["Rodilla y mano del mismo lado sobre el banco; el otro pie en el piso.", "Espalda plana, paralela al piso; la mancuerna cuelga con el brazo estirado.", "Jala la mancuerna hacia la cadera llevando el codo hacia atrás.", "Baja lento. Haz todas y cambia de lado."], x: "Girar el tronco para subir el peso." },
+  "Remo en polea baja sentado (jaula)": { p: ["Banco frente a una torre del cruce, polea abajo, agarre en las manos.", "Siéntate con el pecho arriba y los brazos estirados.", "Jala el agarre hacia el ombligo juntando las escápulas.", "Vuelve lento estirando los brazos."], x: "Echarse hacia atrás para mover el peso." },
+  "Remo en T": { p: ["Párate sobre la barra con las piernas a los lados, rodillas dobladas.", "Inclina el tronco unos 45° con la espalda recta.", "Jala la barra hacia el pecho bajo llevando los codos atrás.", "Baja controlado sin redondear la espalda."], x: "Redondear la espalda o enderezarse para subir el peso." },
+  "Remo con pecho apoyado en banco inclinado": { p: ["Banco a 30-45°. Acuéstate boca abajo con el pecho apoyado.", "Mancuernas colgando con los brazos estirados.", "Jala las mancuernas hacia atrás juntando las escápulas.", "Baja lento."], x: "Despegar el pecho del banco para impulsarse." },
+  "Jalón al pecho en polea alta (jaula)": { p: ["Poleas del cruce arriba, un agarre en cada mano. Siéntate en un banco o arrodíllate entre las torres.", "Brazos estirados arriba, pecho afuera.", "Jala hacia los hombros llevando los codos hacia abajo y atrás.", "Sube lento estirando los brazos."], x: "Jalar con los brazos y echarse muy atrás. Piensa en bajar los codos." },
+  "Dominadas en la jaula": { p: ["Agarra la barra un poco más ancho que los hombros.", "Cuelga con los brazos estirados y aprieta el abdomen.", "Sube hasta pasar la barbilla por encima de la barra.", "Baja completo y controlado."], x: "Balancearse o hacer medias repeticiones." },
+  "Pullover en polea alta": { p: ["Polea del cruce arriba con barra o cuerda. Un paso atrás, tronco un poco inclinado.", "Brazos casi rectos arriba.", "Lleva el agarre hasta los muslos usando la espalda, sin doblar los codos.", "Vuelve lento arriba."], x: "Doblar los codos y convertirlo en tríceps." },
+  "Curl en máquina de bíceps": { p: ["Ajusta el asiento para que las axilas queden en el borde del apoyo.", "Brazos apoyados, agarra con las palmas hacia arriba.", "Sube doblando los codos hasta arriba.", "Baja lento hasta casi estirar."], x: "Levantar los codos del apoyo." },
+  "Curl alterno con mancuernas": { p: ["De pie, mancuernas a los lados, palmas hacia el cuerpo.", "Sube una mancuerna girando la muñeca hasta que la palma mire al hombro.", "Baja lento y sube la otra. Codos quietos pegados al cuerpo."], x: "Balancear el cuerpo para subir." },
+  "Curl martillo": { p: ["De pie, mancuernas a los lados con las palmas mirándose.", "Sube sin girar la muñeca, como si martillaras.", "Baja lento. Codos quietos."], x: "Mover los codos hacia adelante." },
+  "Extensión de tríceps en polea alta (jaula)": { p: ["Polea del cruce arriba con cuerda o barra. Párate de frente, un poco inclinado.", "Codos pegados al cuerpo y quietos.", "Empuja hacia abajo hasta estirar los brazos.", "Vuelve lento hasta la altura del pecho."], x: "Separar los codos del cuerpo y empujar con los hombros." },
+  "Press francés con mancuernas": { p: ["Acostado en el banco, mancuernas arriba con los brazos estirados.", "Dobla solo los codos y baja las mancuernas junto a la cabeza.", "Estira los brazos de nuevo sin mover los codos."], x: "Abrir los codos hacia afuera." },
+  "Extensión de pierna en máquina": { p: ["Ajusta el respaldo para que las rodillas queden en el borde del asiento y el rodillo sobre los tobillos.", "Agarra las manijas del asiento.", "Sube hasta casi estirar las piernas y aguanta 1 segundo.", "Baja lento contando 2 segundos."], x: "Subir de golpe o usar demasiado peso." },
+  "Patada de glúteo en polea baja (jaula)": { p: ["Tobillera en la polea baja del cruce. Agárrate de la jaula.", "Inclínate un poco al frente con el abdomen apretado.", "Lleva la pierna hacia atrás apretando el glúteo.", "Vuelve lento. Haz todas y cambia de pierna."], x: "Arquear la espalda para subir más la pierna." },
+  "Elevación de talones de pie con mancuernas": { p: ["De pie, mancuernas a los lados (si puedes, la punta del pie sobre un disco).", "Sube en puntas lo más alto posible y aguanta 1 segundo.", "Baja lento hasta estirar la pantorrilla."], x: "Hacerlas rápido y cortas." },
+  "Cruce de poleas (jaula)": { p: ["Poleas del cruce arriba, un agarre en cada mano. Da un paso al frente.", "Brazos abiertos, codos un poco doblados, pecho afuera.", "Junta las manos al frente a la altura del ombligo, como abrazando un árbol.", "Vuelve lento abriendo los brazos."], x: "Doblar mucho los codos y hacerlo un press." },
+  "Plancha frontal": { p: ["Antebrazos en el piso, codos debajo de los hombros.", "Piernas estiradas atrás, apoyado en las puntas de los pies.", "Cuerpo recto de cabeza a talones: aprieta abdomen y glúteos.", "Aguanta el tiempo indicado respirando normal."], x: "Dejar caer la cadera o subirla mucho." },
+  "Dead bug": { p: ["Boca arriba, brazos estirados al techo y rodillas dobladas en el aire (en 90°).", "Pega la espalda baja al piso.", "Estira despacio un brazo hacia atrás y la pierna contraria hacia adelante, sin tocar el piso.", "Vuelve al centro y cambia de lado."], x: "Que la espalda baja se despegue del piso." },
+  "Pallof press en polea (jaula)": { p: ["Polea del cruce a la altura del pecho. Párate de lado a la torre.", "Agarre con las dos manos pegado al pecho, pies al ancho de hombros.", "Empuja el agarre al frente hasta estirar los brazos sin dejar que te gire.", "Vuelve al pecho. Haz todas y cambia de lado."], x: "Girar el tronco hacia la polea." },
+  "Plancha lateral": { p: ["De lado, apoyado en el antebrazo, codo debajo del hombro.", "Piernas estiradas una sobre la otra (o rodillas dobladas si es muy difícil).", "Sube la cadera hasta que el cuerpo quede recto y aguanta.", "Cambia de lado."], x: "Dejar caer la cadera." }
+};
 
 // ===== GO GYM · MOTOR DE PLANES DE ENTRENAMIENTO =====
 // Basado en ACSM (2009 Progression Models y 2026 Position Stand), PAR-Q+ 2025 y equipos reales del gym.
@@ -698,11 +743,11 @@ var PX = (function () {
   // Series, repeticiones, descanso y esfuerzo según nivel, objetivo y tipo de ejercicio
   function dosis(L, obj, rol, grupo) {
     var s, r, d, rir;
-    if (grupo === "core") return { s: L === 0 ? 2 : 3, r: L === 0 ? "20-30 seg" : "30-45 seg", d: "45 seg", rir: "" };
-    if (L === 0) { s = 2; r = "12-15"; d = "60-90 seg"; rir = "Termina sintiendo que podías hacer 3 a 4 más"; }
-    else if (L === 1) { s = rol === "P" ? 3 : 2; r = "10-12"; d = rol === "P" ? "90 seg" : "60 seg"; rir = "Termina sintiendo que podías hacer 2 a 3 más"; }
-    else { s = rol === "P" ? (L === 3 ? 4 : 3) : 3; r = rol === "P" ? "8-10" : "10-12"; d = rol === "P" ? "2 min" : "75 seg"; rir = L === 3 ? "Termina a 1 o 2 repeticiones del fallo" : "Termina sintiendo que podías hacer 1 a 2 más"; }
-    if (obj === "fuerza" && rol === "P" && L >= 1) { r = L === 1 ? "6-8" : "4-6"; d = L === 1 ? "2 min" : "2-3 min"; s = L >= 2 ? (L === 3 ? 5 : 4) : 3; }
+    if (grupo === "core") return { s: 3, r: L === 0 ? "20-30 seg" : "30-45 seg", d: "45 seg", rir: "" };
+    if (L === 0) { s = 3; r = "12-15"; d = "60-90 seg"; rir = "Termina sintiendo que podías hacer 3 a 4 más"; }
+    else if (L === 1) { s = rol === "P" ? 4 : 3; r = "10-12"; d = rol === "P" ? "90 seg" : "60 seg"; rir = "Termina sintiendo que podías hacer 2 a 3 más"; }
+    else { s = rol === "P" ? (L === 3 ? 5 : 4) : 3; r = rol === "P" ? "8-10" : "10-12"; d = rol === "P" ? "2 min" : "75 seg"; rir = L === 3 ? "Termina a 1 o 2 repeticiones del fallo" : "Termina sintiendo que podías hacer 1 a 2 más"; }
+    if (obj === "fuerza" && rol === "P" && L >= 1) { r = L === 1 ? "6-8" : "4-6"; d = L === 1 ? "2 min" : "2-3 min"; s = L >= 2 ? 5 : 4; }
     if (obj === "musculo" && L >= 1) { if (rol === "A") r = "10-15"; if (rol === "P" && L >= 2) r = "6-10"; }
     if ((obj === "grasa" || obj === "tono" || obj === "salud") && L >= 1) { r = rol === "P" ? "10-12" : "12-15"; d = rol === "P" ? "60-75 seg" : "45-60 seg"; }
     return { s: s, r: r, d: d, rir: rir };
@@ -784,7 +829,7 @@ var PX = (function () {
     var semanas = L === 0 ? [
       ["Semana 1", "Aprende la técnica. Usa un peso con el que hagas todas las repeticiones fácil. Anota el peso de cada ejercicio."],
       ["Semana 2", "Repite y, si todo salió fácil, sube un poquito el peso en los ejercicios principales."],
-      ["Semana 3", "Pasa a 3 series en los ejercicios principales. Si completas las repeticiones con buena técnica, sube el peso."],
+      ["Semana 3", "Si completas las 3 series con buena técnica, sube un poco el peso en los ejercicios principales."],
       ["Semana 4", "Mantén el peso, enfócate en hacerlo perfecto y pide tu reevaluación en recepción."]
     ] : (L === 1 ? [
       ["Semana 1", "Encuentra tu peso: uno con el que llegues al número alto de repeticiones sintiendo que podías hacer 2 o 3 más."],
@@ -825,7 +870,7 @@ var PX = (function () {
       nF + " días de pesas" + (diasQ > nF ? " + " + (diasQ - nF) + " de cardio" : "") + " por semana, sesiones de " + mins + " min.";
     var porque = [
       L <= 1 ? "Rutina de cuerpo completo o torso/pierna: cada músculo se trabaja 2 veces por semana, que es lo que recomienda ACSM para empezar." : "Rutina dividida para meter más volumen semanal (unas 10 series por músculo).",
-      L === 0 ? "Empieza con 2 series de 12-15 para aprender la técnica sin dolor muscular fuerte. Así no abandona la primera semana." : "Repeticiones de " + (obj === "fuerza" ? "4-8 en los principales para fuerza" : "8-12, el rango más usado para ganar músculo y fuerza al empezar") + ".",
+      L === 0 ? "Empieza con 3 series de 12-15 con peso cómodo para aprender la técnica sin dolor muscular fuerte. Así no abandona la primera semana." : "Repeticiones de " + (obj === "fuerza" ? "4-8 en los principales para fuerza" : "8-12, el rango más usado para ganar músculo y fuerza al empezar") + ".",
       diasQ > nF ? "Pidió " + diasQ + " días, pero para su nivel conviene máximo " + nF + " de pesas; los demás son cardio para que recupere." : "Los días de pesas están separados para que el músculo descanse 48 horas."
     ];
     var semana1 = "Primera sesión: enséñale cada ejercicio con poco peso. Busca con él el peso con el que hace las repeticiones sintiendo que le quedan " + (L === 0 ? "3-4" : "2-3") + " más, y anótalo.";
@@ -861,12 +906,19 @@ var GIC = { rodilla: "🦵", cadera: "🍑", empujeH: "💪", empujeV: "🙌", t
 function hoyIdx() { var d = new Date().getDay(); return d >= 1 && d <= 5 ? d - 1 : 0; }
 function vidU(q) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
 function pDia(pre, i) { for (var k = 0; k < 5; k++) { var b = $(pre + "b" + k), d = $(pre + "d" + k); if (b) b.classList.toggle("on", k == i); if (d) d.style.display = k == i ? "" : "none"; } }
+function pasosH(e) {
+  var ps = (window.PASOS && PASOS[e.n]) || null;
+  var h = "<div class=pp><b>Cómo se hace</b>";
+  if (ps) h += "<ol>" + ps.p.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class=px>⚠️ Error común: " + esc(ps.x) + "</div>";
+  else h += "<p style='margin:4px 0'>" + esc(e.c) + "</p>";
+  return h + "<a class='btn x sm' target=_blank href='" + esc(vidU(e.q)) + "'>▶ Ver videos</a></div>";
+}
 function ejH(e, k) {
   var av = window.AV ? AV.svg(e.n) : "";
   return "<div class=pe>" + (av ? "<div class=pav>" + av + "<span>" + (k + 1) + "</span></div>" : "<div class=pen>" + (k + 1) + "</div>") + "<div style='flex:1;min-width:0'><b>" + esc(e.n) + "</b><div class=mu style='font-size:12px'>" + (GIC[e.g] || "🏋️") + " " + esc(e.eq) + "</div>" +
     "<div class=pd><span>" + esc(e.s) + " series</span><span>" + esc(e.r) + (/seg/.test(e.r) ? "" : " reps") + "</span><span>⏱ " + esc(e.d) + "</span></div>" +
     (e.rir ? "<div class=mu style='font-size:12px;margin-top:4px'>Esfuerzo: " + esc(e.rir) + "</div>" : "") +
-    "<details><summary>Cómo hacerlo</summary><p style='margin:6px 0'>" + esc(e.c) + "</p><a class='btn x sm' target=_blank href='" + esc(vidU(e.q)) + "'>▶ Ver videos</a></details></div></div>";
+    pasosH(e) + "</div></div>";
 }
 function cardioH(rx, pasos, tit) {
   var tot = pasos.reduce(function (a, x) { return a + Number(x.m || 0); }, 0);
@@ -966,7 +1018,7 @@ function planSocioH() {
   if (!pl || !pl.plan) {
     var b = PX.bienvenida(), d0 = b.dias[0];
     return "<div class='card hero'><div class=mu>Mientras te armamos tu plan</div><h2 style='font-size:24px;margin:2px 0'>Tu primera rutina 👋</h2><div class=mu>Para tus primeros días. Todo con peso cómodo: aquí vienes a aprender la técnica.</div></div>" +
-      "<div class=card><b>Tu primer día, paso a paso</b><ol style='margin:8px 0 0;padding-left:20px'><li>Avisa en recepción que es tu primer día: te enseñamos las máquinas.</li><li>Calienta 5 minutos en la caminadora a 4-4,5 km/h.</li><li>Haz los ejercicios de abajo: 2 series de 12-15, descansando 1 minuto. Si dudas, mira el muñequito o pide ayuda.</li><li>Termina caminando 10 minutos y estirando.</li><li>Toma agua y anota tu entreno en esta app.</li></ol></div>" +
+      "<div class=card><b>Tu primer día, paso a paso</b><ol style='margin:8px 0 0;padding-left:20px'><li>Avisa en recepción que es tu primer día: te enseñamos las máquinas.</li><li>Calienta 5 minutos en la caminadora a 4-4,5 km/h.</li><li>Haz los ejercicios de abajo: 3 series de 12-15, descansando 1 minuto. Si dudas, mira el muñequito o pide ayuda.</li><li>Termina caminando 10 minutos y estirando.</li><li>Toma agua y anota tu entreno en esta app.</li></ol></div>" +
       "<div class=card><b>" + esc(d0.titulo) + "</b>" + d0.ej.map(ejH).join("") + cardioH(b.rx, b.rx.post, "Al final") + "</div>" +
       "<div class=card><b>🏋️ Tu plan personalizado</b><p class=mu>Pide en recepción tu evaluación gratis y te armamos un plan según tu objetivo, tu nivel y los días que puedes venir. Aparecerá aquí.</p></div>";
   }
