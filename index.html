@@ -142,6 +142,7 @@ body.kio{overflow:hidden;background:var(--bk)}
 .pc{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(63,185,107,.1);border:1px solid rgba(63,185,107,.3);font-size:14px}.pc table td,.pc table th{padding:4px 6px;font-size:13px}
 .palert{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.4);font-size:14px}
 .pchk{display:inline-flex;gap:8px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:14px;cursor:pointer}.pchk input{width:auto;min-height:0;margin:2px 0 0}
+.pvid{margin:8px 0}.pvid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}.pvl{display:block;font-size:12px;color:#aaa;margin-top:4px}
 .pp{margin-top:8px;font-size:14px}.pp ol{margin:4px 0 6px;padding-left:18px}.pp li{margin:3px 0}.px{font-size:13px;color:#f3a2a4;margin:4px 0 8px}
 .pdays{position:sticky;top:0;z-index:3;background:var(--bk);padding:8px 0;margin-top:8px;flex-wrap:nowrap;overflow-x:auto}.pdays .btn{flex:0 0 auto}
 </style>
@@ -634,6 +635,31 @@ var PASOS = {
   "Plancha lateral": { p: ["De lado, apoyado en el antebrazo, codo debajo del hombro.", "Piernas estiradas una sobre la otra (o rodillas dobladas si es muy difícil).", "Sube la cadera hasta que el cuerpo quede recto y aguanta.", "Cambia de lado."], x: "Dejar caer la cadera." }
 };
 
+// ===== GO GYM · VIDEO DE CADA EJERCICIO (se ve dentro de la app) =====
+var VID = {
+"Sentadilla goblet con mancuerna":"AgD7XRyH05o","Sentadilla en Smith (jaula)":"4r9o_rqFZX4","Sentadilla libre con barra (rack)":"dsCuiccYNGs",
+"Sentadilla a banco con mancuerna":"N_-OUKAoplg","Sentadilla búlgara con mancuernas":"K-6DG1hcHzU","Zancada atrás con mancuernas":"35wjdbdXK-8",
+"Hip thrust en máquina":"gdUC0EFGWfQ","Hip thrust en máquina (bombeo)":"gdUC0EFGWfQ","Puente de glúteo en el piso":"uuiN9NRFMBo",
+"Peso muerto rumano con mancuernas":"yxLk9X5C7RU","Peso muerto rumano con barra":"BJgFG614Ljs","Pull-through en polea baja (jaula)":"OmhY5_tVzt0",
+"Press con mancuernas en banco plano":"jWnGhz1f5D4","Press de banca en Smith (jaula)":"2zXqt08top8","Press de banca con barra (rack)":"TAH8RxOS0VI",
+"Press inclinado con mancuernas":"qhKStczz27Q","Flexiones con manos en el banco":"uCTbmCjiF7Y","Press de hombro con mancuernas sentado":"GELRUlUSxeI",
+"Press militar en Smith (jaula)":"DWMJt_H_Afw","Elevaciones laterales con mancuernas":"hgLpdwMtEEs","Remo con mancuerna a una mano en banco":"6sP06AxKAzU",
+"Remo en polea baja sentado (jaula)":"JtTusrYzAos","Remo en T":"KgEZTNLBMMQ","Remo con pecho apoyado en banco inclinado":"D6lpHgyDItk",
+"Jalón al pecho en polea alta (jaula)":"oLQj4fySWQQ","Dominadas en la jaula":"ZZbQ8x9BW4U","Pullover en polea alta":"9YQ1YXKko8s",
+"Curl en máquina de bíceps":"gqLp6MFRYgI","Curl alterno con mancuernas":"OLF39uJo9YM","Curl martillo":"OPqe0kCxmR8",
+"Extensión de tríceps en polea alta (jaula)":"uZg6VtRhwQY","Press francés con mancuernas":"4YSHZBrq4Ag","Extensión de pierna en máquina":"KsebeW8gCxU",
+"Patada de glúteo en polea baja (jaula)":"xEIB_l9haMg","Elevación de talones de pie con mancuernas":"OF1lY_2uYc4","Cruce de poleas (jaula)":"LplGU0IwUdM",
+"Plancha frontal":"hAqEhJb9oDs","Dead bug":"BLuJ1J8A6mM","Pallof press en polea (jaula)":"o_CxFP4FJhA","Plancha lateral":"45t3tTcRcKE"
+};
+function verVid(b, id) {
+  var box = b.parentNode.querySelector(".pvid");
+  if (box) { box.remove(); b.textContent = "▶ Ver video"; return; }
+  box = document.createElement("div"); box.className = "pvid";
+  box.innerHTML = "<iframe src='https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&playsinline=1&autoplay=1' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen loading=lazy title='Video del ejercicio'></iframe><a class=pvl target=_blank href='https://www.youtube.com/watch?v=" + id + "'>¿No carga? Ábrelo en YouTube</a>";
+  b.parentNode.insertBefore(box, b.nextSibling);
+  b.textContent = "✕ Cerrar video";
+}
+
 // ===== GO GYM · MOTOR DE PLANES DE ENTRENAMIENTO =====
 // Basado en ACSM (2009 Progression Models y 2026 Position Stand), PAR-Q+ 2025 y equipos reales del gym.
 var PX = (function () {
@@ -911,6 +937,8 @@ function pasosH(e) {
   var h = "<div class=pp><b>Cómo se hace</b>";
   if (ps) h += "<ol>" + ps.p.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol><div class=px>⚠️ Error común: " + esc(ps.x) + "</div>";
   else h += "<p style='margin:4px 0'>" + esc(e.c) + "</p>";
+  var vid = window.VID && VID[e.n];
+  if (vid) return h + "<button type=button class='btn x sm' onclick=\"verVid(this,'" + vid + "')\">▶ Ver video</button></div>";
   return h + "<a class='btn x sm' target=_blank href='" + esc(vidU(e.q)) + "'>▶ Ver videos</a></div>";
 }
 function ejH(e, k) {
